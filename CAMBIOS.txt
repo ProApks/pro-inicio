@@ -1,3 +1,2 @@
-• Fondos de pantalla: Personalizar → Fondo de pantalla (Carretera de noche, Ciudad, Amanecer, Aurora, Ondas, Rojo y negro, Fibra de carbono, Todocamino blanco)
-• «Tu foto»: pon de fondo una foto de tu galería, por ejemplo de tu coche
-• Tarjetas transparentes para que se vea el fondo, y opción para oscurecerlo
+• Las actualizaciones se descargan ahora desde la nueva casa de las apps Pro en GitHub (ProApks). No cambia nada al usar la app: tus datos y ajustes siguen igual.
+• Los botones «Descargar» de Pro Maps, Pro Radio, Pro OBD y Pro Garaje llevan también a la nueva dirección.

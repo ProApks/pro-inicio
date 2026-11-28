@@ -18,7 +18,7 @@ import java.net.URL;
 public final class Updater {
 
     public static final String ACTION_STATUS = "es.proinicio.app.INSTALL_STATUS";
-    private static final String BASE = "https://github.com/franciscoserranoadt/pro-inicio/releases/download/ultima/";
+    private static final String BASE = "https://github.com/ProApks/pro-inicio/releases/download/ultima/";
 
     public static final class Info {
         public final int code;

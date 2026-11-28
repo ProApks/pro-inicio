@@ -139,10 +139,10 @@
   const mono = (k) => '<svg viewBox="0 0 24 24"><path d="' + (MONO[k] || MONO.apps) + '"/></svg>';
 
   const PRO = {
-    maps:   { pkg: 'com.fserrano.promaps', name: 'Pro Maps',   url: 'https://github.com/franciscoserranoadt/pro-maps/releases/tag/ultima' },
-    radio:  { pkg: 'es.proradio.app',      name: 'Pro Radio',  url: 'https://github.com/franciscoserranoadt/pro-radio/releases/tag/ultima' },
-    obd:    { pkg: 'es.proobd.app',        name: 'Pro OBD',    url: 'https://github.com/franciscoserranoadt/pro-obd/releases/tag/ultima' },
-    garaje: { pkg: 'es.progaraje.app',     name: 'Pro Garaje', url: 'https://github.com/franciscoserranoadt/pro-garaje/releases/tag/ultima' }
+    maps:   { pkg: 'com.fserrano.promaps', name: 'Pro Maps',   url: 'https://github.com/ProApks/pro-maps/releases/tag/ultima' },
+    radio:  { pkg: 'es.proradio.app',      name: 'Pro Radio',  url: 'https://github.com/ProApks/pro-radio/releases/tag/ultima' },
+    obd:    { pkg: 'es.proobd.app',        name: 'Pro OBD',    url: 'https://github.com/ProApks/pro-obd/releases/tag/ultima' },
+    garaje: { pkg: 'es.progaraje.app',     name: 'Pro Garaje', url: 'https://github.com/ProApks/pro-garaje/releases/tag/ultima' }
   };
   const ACTS = {
     home: 'Inicio', nav: 'Navegar', apps: 'Todas las apps', more: 'Más apps', add: 'Añadir',
