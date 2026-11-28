@@ -1441,11 +1441,14 @@
     row('Qué se ve en la tarjeta', cfg.mapMode === 'own' ? 'Mapa propio de Pro Inicio (toca para abrir el navegador)' :
       (cardKind() === 'promaps' ? 'Pro Maps de verdad, encajada en la tarjeta' : navLabel() + ' de verdad, en una ventana encima de la tarjeta'),
       seg({ nav: 'El navegador', own: 'Mapa de Pro Inicio' }, cfg.mapMode, (v) => set('mapMode', v)));
-    row('Estilo del mapa', 'Automático: oscuro de noche', seg({ auto: 'Auto', dark: 'Oscuro', light: 'Claro', soft: 'Suave' }, cfg.mapStyle, (v) => set('mapStyle', v)));
-    row('Edificios en 3D', '', sw(cfg.b3d, (v) => { cfg.b3d = v; save(); if (mapReady && map.getLayer('b3d')) map.setLayoutProperty('b3d', 'visibility', v ? 'visible' : 'none'); }));
-    row('Tarjeta verde de la calle', '', sw(cfg.street, (v) => set('street', v)));
-    row('Tarjeta de velocidad', '', sw(cfg.speed, (v) => set('speed', v)));
-    row('Botones + − y centrar', '', sw(cfg.mapBtns, (v) => set('mapBtns', v)));
+    // Estos ajustes solo sirven para el mapa propio de Pro Inicio: con el navegador en la tarjeta no se enseñan
+    if (cfg.map && cfg.mapMode === 'own') {
+      row('Estilo del mapa', 'Automático: oscuro de noche', seg({ auto: 'Auto', dark: 'Oscuro', light: 'Claro', soft: 'Suave' }, cfg.mapStyle, (v) => set('mapStyle', v)));
+      row('Edificios en 3D', '', sw(cfg.b3d, (v) => { cfg.b3d = v; save(); if (mapReady && map.getLayer('b3d')) map.setLayoutProperty('b3d', 'visibility', v ? 'visible' : 'none'); }));
+      row('Tarjeta de la calle', 'Arriba del mapa, con el nombre de la calle', sw(cfg.street, (v) => set('street', v)));
+      row('Tarjeta de velocidad', '', sw(cfg.speed, (v) => set('speed', v)));
+      row('Botones + − y centrar', '', sw(cfg.mapBtns, (v) => set('mapBtns', v)));
+    }
 
     // --- Tarjetas
     h3('Tarjetas');
@@ -1465,7 +1468,9 @@
 
     // --- Barra de arriba
     h3('Barra de arriba');
-    row('Fecha', '', sw(cfg.st.date, (v) => { cfg.st.date = v; save(); drawLayout(); }));
+    // En horizontal con los botones arriba la fecha no cabe (se esconde): ahí el interruptor no se enseña
+    const dateHidden = cfg.rail && cfg.railPos === 'top' && window.matchMedia('(orientation: landscape)').matches;
+    if (!dateHidden) row('Fecha', '', sw(cfg.st.date, (v) => { cfg.st.date = v; save(); drawLayout(); }));
     row('Icono del GPS', '', sw(cfg.st.gps, (v) => { cfg.st.gps = v; save(); drawLayout(); }));
     row('Icono de la conexión', '', sw(cfg.st.net, (v) => { cfg.st.net = v; save(); drawLayout(); }));
     row('Tiempo', '', sw(cfg.st.wx, (v) => { cfg.st.wx = v; save(); drawLayout(); }));

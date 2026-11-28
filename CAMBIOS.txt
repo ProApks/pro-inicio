@@ -1,2 +1,2 @@
-• Las actualizaciones se descargan ahora desde la nueva casa de las apps Pro en GitHub (ProApks). No cambia nada al usar la app: tus datos y ajustes siguen igual.
-• Los botones «Descargar» de Pro Maps, Pro Radio, Pro OBD y Pro Garaje llevan también a la nueva dirección.
+• Personalizar más corto: los ajustes del mapa propio (estilo, 3D, tarjeta de la calle, velocidad y botones + −) solo salen si eliges «Mapa de Pro Inicio»
+• El interruptor de la fecha solo sale cuando la fecha se puede ver
