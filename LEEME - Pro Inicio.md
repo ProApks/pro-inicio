@@ -2,9 +2,9 @@
 
 Pantalla de inicio para la pantalla Android del coche (Junsun V9 del Nissan Qashqai J11), que también funciona en el móvil (Xiaomi Redmi 13 Pro 5G).
 
-- **Repositorio:** https://github.com/franciscoserranoadt/pro-inicio
-- **Descarga (siempre la última):** https://github.com/franciscoserranoadt/pro-inicio/releases/tag/ultima → `ProInicio.apk`
-- **Versión:** se numera sola (1.0.1, 1.0.2…), igual que Pro Radio.
+- **Repositorio:** https://github.com/ProApks/pro-inicio (organización ProApks desde el 28-nov-2026; antes franciscoserranoadt/pro-inicio, que redirige aquí)
+- **Descarga (siempre la última):** https://github.com/ProApks/pro-inicio/releases/tag/ultima → `ProInicio.apk`
+- **Versión actual:** 1.0.22 (29-nov-2026). Se numera sola, igual que Pro Radio.
 
 ---
 
@@ -48,9 +48,16 @@ Personalizar → **Fondo de pantalla**. Dibujos propios en `assets/fondos/*.svg`
 - **Decisión 28-nov:** Francisco pidió un fondo con el logo de Nissan o un Qashqai J11 blanco. No se dibujan logos ni modelos reales de marcas; en su lugar, «Tu foto» para poner una foto de su propio Qashqai, más el tema de colores «Nissan» (rojo y negro) y un todocamino blanco genérico.
 - Con el mapa grande, el fondo se ve sobre todo en la barra de arriba, entre tarjetas y a través de las tarjetas transparentes.
 
+### Personalizar más corto (29-nov, v1.0.22)
+Francisco notó que en Personalizar sobraban ajustes. Revisado: había ajustes que se enseñaban aunque no hicieran nada.
+- **Sección Mapa:** Estilo del mapa, Edificios en 3D, Tarjeta de la calle, Tarjeta de velocidad y Botones + − y centrar **solo salen con «Qué se ve» = «Mapa de Pro Inicio»**. Con «El navegador» (Pro Maps en la tarjeta) se dibuja Pro Maps encima, así que esos 5 no cambiaban nada. Siguen guardados: si vuelves al mapa propio, salen como los dejaste.
+- «Tarjeta verde de la calle» pasa a llamarse **«Tarjeta de la calle»** (con algunos temas no es verde).
+- **Fecha:** en horizontal con los botones arriba la fecha no cabe y se esconde (desde la 1.0.13), así que ahí el interruptor «Fecha» no sale. En vertical o con los botones a la izquierda sí sale.
+- Código: `renderOpts()` en app.js (`cfg.mapMode === 'own'` y `dateHidden`).
+
 ### Código Pro: móvil ⇄ coche (27-nov)
 Personalizar → **Móvil y coche** → Código Pro. Un solo código para todas las apps Pro (ver `codigo-pro/LEEME - Código Pro.md` en el proyecto). Pro Inicio sincroniza el **tema, los botones de apps (barra y cuadro), el navegador elegido y los mensajes rápidos** (canal `inicio`, gana el último cambio). La colocación del mapa y las tarjetas, los widgets, las rutinas y el fondo quedan distintos en cada pantalla (decisión de Francisco). Archivos: `ProSync.java`, `SyncReceiver.java`, `assets/prosync.js` (iguales en las 5 apps).
-- **27-nov: salió «Demasiados envíos hoy»** (HTTP 429 de ntfy.sh: límite del plan gratis por conexión, unos 250 mensajes al día, y de envíos seguidos). Pasó tras un día de muchas pruebas con las 5 apps; la app espera 1 h y reintenta, y no se pierde nada. **Si sigue saliendo con uso normal:** arreglo rápido en `prosync.js` de las 5 apps (no reenviar al abrir si no ha cambiado nada y preguntar menos), o cambiar ntfy.sh por un servidor gratis propio (por ejemplo, Cloudflare).
+- **27-nov: salió «Demasiados envíos hoy»** (HTTP 429 de ntfy.sh: límite del plan gratis por conexión, unos 250 mensajes al día, y de envíos seguidos). Arreglado en la 1.0.16 (los iconos ya no viajan y tras un 429 se espera 1 h); desde el 28-nov las 5 apps tienen ese mismo `prosync.js`. **Si sigue saliendo con uso normal:** preguntar menos en `prosync.js` de las 5 apps, o cambiar ntfy.sh por un servidor gratis propio (por ejemplo, Cloudflare).
 
 El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra paneles.
 
@@ -60,24 +67,24 @@ El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra p
 - **GPS:** cada segundo mientras Pro Inicio está delante (para el mapa y la velocidad); se para al abrir otra app.
 - **Mapa:** necesita internet (MapLibre desde unpkg/jsdelivr y teselas de OpenFreeMap). Sin internet sale «Sin mapa» y lo vuelve a intentar al volver la conexión.
 - **Configuración:** botones, tarjetas, tema, fondo, navegador, mensajes y rutinas en `localStorage` (`pi.cfg`), con el icono de cada app elegida.
-- **Paquetes de la gama Pro** (para saber si están instaladas y abrirlas):
-  - Pro Maps → `com.fserrano.promaps`
-  - Pro Radio → `es.proradio.app`
-  - Pro OBD → `es.proobd.app` (repo franciscoserranoadt/pro-obd)
-  - Pro Garaje → `es.progaraje.app` (repo franciscoserranoadt/pro-garaje)
+- **Paquetes de la gama Pro** (para saber si están instaladas, abrirlas y el botón «Descargar», lista `PRO_APPS` en app.js). Los nombres de paquete no cambian con la migración; los enlaces de descarga apuntan a ProApks desde la 1.0.21:
+  - Pro Maps → `com.fserrano.promaps` (repo ProApks/pro-maps)
+  - Pro Radio → `es.proradio.app` (repo ProApks/pro-radio)
+  - Pro OBD → `es.proobd.app` (repo ProApks/pro-obd)
+  - Pro Garaje → `es.progaraje.app` (repo ProApks/pro-garaje)
 
 ---
 
 ## 2. Actualizaciones automáticas (como Pro Maps y Pro Radio)
-- Al abrir (y como mucho cada 6 horas) lee `releases/download/ultima/version.txt`. Si hay versión nueva sale **«Hay una versión nueva»** → Actualizar → Instalar.
+- Al abrir (y como mucho cada 6 horas) lee `releases/download/ultima/version.txt` (desde la 1.0.21, directamente en `https://github.com/ProApks/pro-inicio/releases/download/ultima/`). Si hay versión nueva sale **«Hay una versión nueva»** → Actualizar → Instalar.
 - La primera vez pide **«Permitir de esta fuente»**.
 - Botón manual: ⚙ Ajustes → 🔄 Buscar.
 
 ## 3. Cómo se publica una versión nueva
 1. Cambiar el código y escribir las novedades en `CAMBIOS.txt`.
-2. Commit y push a `main`. Para cambios que solo tocan la guía, poner `[skip ci]` en el mensaje para no compilar.
+2. Commit y push a `main` (repo `ProApks/pro-inicio`). Claude puede subirlo: la app de Claude para GitHub está instalada en ProApks (28-nov). Para cambios que solo tocan la guía, poner `[skip ci]` en el mensaje para no compilar.
 3. GitHub Actions (`.github/workflows/build.yml`) compila con Gradle 8.9 + JDK 17, firma y publica la release **`ultima`** con `ProInicio.apk` y `version.txt`.
-4. Versión automática: `versionCode` = número de ejecución, `versionName` = `1.0.<número>` (por eso a veces se salta números).
+4. Versión automática: `versionCode` = número de ejecución, `versionName` = `1.0.<número>` (por eso a veces se salta números). La numeración siguió tras la migración (comprobado).
 5. Si GitHub falla al publicar, reintenta 5 veces; si aun así falla, otro push.
 
 **Firma:** `app/pro-inicio.jks`, alias `proinicio`, contraseña `proinicio2026` (en `app/build.gradle`). **No cambiarla nunca** o las actualizaciones dejarán de instalarse encima. Guarda una copia del archivo `pro-inicio.jks` en tu Google Drive por si acaso.
@@ -98,9 +105,13 @@ El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra p
 Java, con una sola librería: `androidx.media3:media3-session` (para hablar con Pro Radio).
 
 ## 5. Historial
+- **1.0.22** Personalizar más corto: los 5 ajustes del mapa propio solo salen con «Mapa de Pro Inicio»; el interruptor de la fecha solo sale cuando la fecha se ve; «Tarjeta verde de la calle» → «Tarjeta de la calle» (29-nov).
+- **1.0.21** Actualizaciones y botones «Descargar» de las apps Pro directamente desde ProApks (28-nov).
+- **1.0.20** Primera compilación tras mover el repo a ProApks (28-nov, sin cambios).
 - **1.0.19** Fondos de pantalla (8 dibujos propios + tu foto), oscurecer el fondo y tarjetas transparentes. Publicada el 28-nov.
 - **1.0.18** Mensajes rápidos por WhatsApp y rutinas al arrancar. Publicada el 27-nov; falta probarla en la Junsun.
 - **1.0.17** Botón Teléfono: ya no abre los ajustes de Android Auto (sin marcador genérico; Android Auto excluido de la búsqueda). Si no encuentra la app de llamadas Bluetooth, pregunta cuál es.
+- **1.0.16** Los iconos ya no viajan con el Código Pro y espera de 1 h tras un 429 de ntfy.
 - **1.0.15** Tarjeta Widget, botones universales de música (Deezer, YouTube…) y botón Teléfono arreglado. Publicada el 27-nov; falta probarla en la Junsun.
 - **1.0.14** Código Pro: tema, botones de apps y navegador iguales en el móvil y el coche, cifrado.
 - **1.0.13** Botones de la barra lateral arriba, en la barra de estado (pedido el 27-nov para que el mapa ocupe más). Ajuste «Posición de los botones»: Arriba (de serie) / Izquierda. En vertical van abajo. La fecha se oculta en horizontal con los botones arriba. Mantener pulsada la hora abre Personalizar.
@@ -117,6 +128,7 @@ Java, con una sola librería: `androidx.media3:media3-session` (para hablar con 
 - **1.0.1** Primera versión.
 
 ## Decisiones tomadas
+- **28-nov: repos en la organización ProApks.** Los 5 repos de las apps Pro se movieron a **ProApks** con «Settings → Transfer», sin cambiar el nombre. Se conservaron la firma, la release «ultima», la numeración y la redirección desde la dirección antigua. **No crear nunca en `franciscoserranoadt` un repo llamado `pro-inicio`** (ni pro-maps, pro-radio, pro-obd, pro-garaje): borraría la redirección, que aún usan las versiones antiguas instaladas.
 - **No usar nunca el permiso de «acceso a notificaciones»** (NotificationListenerService) ni otros permisos «sensibles» (accesibilidad, SMS): Play Protect bloquea la instalación de apps que no vienen de Google Play y los piden.
 - El reproductor solo muestra los títulos de Pro Radio; de otras apps (Deezer, YouTube) solo se controla con ⏮ ⏯ ⏭ o con su widget, a cambio de no necesitar ese permiso.
 - **27-nov: no repetir en Pro Inicio lo que ya hacen las otras apps Pro** (modo noche, gasolineras, datos de OBD, avisos de Garaje, destinos de Pro Maps). Francisco ya lo tiene en cada app.
@@ -125,9 +137,10 @@ Java, con una sola librería: `androidx.media3:media3-session` (para hablar con 
 - **27-nov: el botón Teléfono nunca abre el marcador genérico de Android** (en la Junsun es Android Auto); las llamadas van por la app de teléfono Bluetooth de la pantalla.
 - **27-nov: las rutinas siempre avisan 5 s antes** (para poder cancelarlas) y abren el destino en el navegador con `geo:` (sin cambiar Pro Maps).
 - **28-nov: sin logos ni modelos reales de marcas en los fondos** (ni el de Nissan ni un Qashqai dibujado); para su coche, «Tu foto».
+- **29-nov: en Personalizar solo se enseñan los ajustes que hacen algo** con lo elegido (mapa propio o navegador, fecha visible o no). No se borra ningún ajuste: se esconden y vuelven a salir solos cuando sirven. Si se añade un ajuste nuevo, seguir la misma regla.
 
 ## 6. Próxima versión
-Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18 y la 1.0.19 (widget de Deezer, botón Teléfono, mensajes, rutinas y fondos) y mande capturas.
+Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18, la 1.0.19 y la 1.0.22 (widget de Deezer, botón Teléfono, mensajes, rutinas, fondos y Personalizar) y mande capturas.
 
 ## 7. Ideas pendientes (no pedidas aún)
 Dónde he aparcado (Junsun → móvil por Código Pro), órdenes por voz, contactos de un toque, diseños guardados, pantalla de reposo, tarjeta «Mensajes» (contactos y mensajes en una tarjeta en vez de un botón).
