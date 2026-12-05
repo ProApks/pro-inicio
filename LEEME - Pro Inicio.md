@@ -4,13 +4,13 @@ Pantalla de inicio para la pantalla Android del coche (Junsun V9 del Nissan Qash
 
 - **Repositorio:** https://github.com/ProApks/pro-inicio (organización ProApks desde el 28-nov-2026; antes franciscoserranoadt/pro-inicio, que redirige aquí)
 - **Descarga (siempre la última):** https://github.com/ProApks/pro-inicio/releases/tag/ultima → `ProInicio.apk`
-- **Versión actual:** 1.0.22 (29-nov-2026). Se numera sola, igual que Pro Radio.
+- **Versión actual:** 1.0.23 (5-dic-2026). Se numera sola, igual que Pro Radio.
 
 ---
 
 ## 1. Qué hace la app
 
-Diseño tipo «pantalla de coche» (pedido el 27-nov a partir de una imagen estilo CarPlay), con las apps Pro. **Todo es configurable** (pedido el 27-nov), tiene **22 temas de colores** y **fondos de pantalla** (28-nov).
+Diseño tipo «pantalla de coche» (pedido el 27-nov a partir de una imagen estilo CarPlay), con las apps Pro. **Todo es configurable** (pedido el 27-nov), tiene **22 temas de colores**, **fondos de pantalla** (28-nov) y **42 skins** (5-dic).
 
 | Zona | Qué hay | Se puede cambiar |
 |---|---|---|
@@ -19,7 +19,8 @@ Diseño tipo «pantalla de coche» (pedido el 27-nov a partir de una imagen esti
 | **Mapa** | El navegador de verdad (Pro Maps encajada, u otro en ventana libre) o el mapa propio: mapa en directo (MapLibre + OpenFreeMap, mismos estilos que Pro Maps), edificios 3D, flecha con tu posición, tarjeta de la calle, velocidad, + − centrar | Navegador que se abre al tocarlo (Pro Maps de serie, o cualquier app: Waze, Google Maps…), estilo (Auto/Oscuro/Claro/Suave), 3D, cada tarjeta y botón, o quitar el mapa entero. |
 | **2 tarjetas** | De serie: Música (Pro Radio) arriba y Apps abajo | Cada una puede ser Música, Apps, **Widget**, Tiempo (ahora + 5 horas), Reloj, Velocidad o Nada; a la derecha o a la izquierda. |
 | **Cuadro de apps** | Pro Maps, Pro Radio, Pro OBD, Pro Garaje, favoritas, Más apps, Añadir | Añadir, cambiar, mover y quitar cualquier botón. |
-| **Fondo** | Sin fondo (de serie) | 8 dibujos propios o una foto de la galería; oscurecer; tarjetas transparentes. |
+| **Fondo** | Sin fondo (de serie) | 8 dibujos propios + los 42 de las skins, o una foto de la galería; oscurecer; tarjetas transparentes. |
+| **Skin** | Ninguna (de serie) | 42 aspectos completos de un toque; letra, estilo de tarjetas y forma también sueltos. |
 
 **Botones especiales:** Inicio, Navegar (abre el navegador elegido), Todas las apps, Añadir, Personalizar, Teléfono, Mensajes, Vacío.
 **Mantener pulsado** cualquier botón, tarjeta, widget o el mapa abre su menú (cambiar, mover, quitar, personalizar).
@@ -54,6 +55,24 @@ Francisco notó que en Personalizar sobraban ajustes. Revisado: había ajustes q
 - «Tarjeta verde de la calle» pasa a llamarse **«Tarjeta de la calle»** (con algunos temas no es verde).
 - **Fecha:** en horizontal con los botones arriba la fecha no cabe y se esconde (desde la 1.0.13), así que ahí el interruptor «Fecha» no sale. En vertical o con los botones a la izquierda sí sale.
 - Código: `renderOpts()` en app.js (`cfg.mapMode === 'own'` y `dateHidden`).
+
+### Skins (5-dic, v1.0.23)
+Francisco pidió «skins» con variedad y muchas temáticas. Personalizar → **Skins** (primera sección). Una skin pone de un toque: **colores** (paleta propia, clave de tema `sk_<id>`, no sale en la lista de temas), **fondo dibujado** (`assets/fondos/sk/<id>.svg`), **letra**, **estilo de tarjetas**, **forma**, oscurecer y tarjetas transparentes (con skin, las tarjetas son más transparentes para que se vea el dibujo). Después se puede cambiar cualquier cosa suelta; entonces `cfg.skin` queda vacío («Skin cambiada a tu gusto»).
+- **42 skins en 7 pestañas** (`SKINS` y `SKIN_CATS` en app.js; cada una: categoría, letra, estilo, forma, oscurecer, transparentes y colores con el formato de `THEMES`):
+  - 🏁 Motor: Circuito, Rally, Gran Turismo, Garaje clásico, Todoterreno, Velocidad nocturna
+  - 🔴 Estilo Nissan: Rojo y cromo, Cuadro de mandos, Morado medianoche, Eléctrico, Todocamino blanco (pedidas el 5-dic, sin logo ni modelos reales)
+  - 💾 Tecnología: Cyberpunk, Terminal, Cabina de avión, Holograma, Placa base, Espacio
+  - 🌲 Naturaleza: Playa, Bosque nórdico, Montaña nevada, Desierto, Océano profundo, Tormenta
+  - 🎄 Fiestas y estaciones: Navidad, Invierno, Halloween, Primavera, Verano tropical, Otoño
+  - ⭐ Aficiones: Atleti (rayas rojiblancas y azul, sin escudo), Bitcoin (el símbolo ₿ es libre), Estadio
+  - ✨ Estilos: Lujo, Minimalista, Madera y cuero, Japón, Synthwave, Arcade, Cómic, Táctico, Acuarela, Café
+- Botón **🎲 Sorpréndeme** (una skin al azar).
+- **Letra y forma** (sección nueva): Letra (`cfg.font`: Normal, Moderna, Carreras, Gruesa, Robusta, Elegante, Máquina, Cómic; Carreras y Gruesa solo para la hora y los títulos), Estilo de las tarjetas (`cfg.cstyle`: Normal, Borde de color, Neón, Sombra, Metal, Píxel, Cómic) y Forma (`cfg.shape`: Redonda, Suave, Recta, Muy redonda). Variables CSS `--fontB`, `--fontD`, `--r`, `--ai`, `--rb` y clases `cs-*` en `body`.
+- **Letras** dentro de la app (`assets/fonts`, licencia libre OFL en `fonts/licencias`): Anton, Archivo Black, Bitter, Crimson Text, Anonymous Pro, Comic Relief, DM Sans. La app pesa unos 2 MB más.
+- Los 42 dibujos se hicieron con un programa propio (Python) y también salen en «Fondo de pantalla».
+- Con el Código Pro solo viajan los **colores** de la skin; el fondo, la letra, el estilo y la forma son de cada pantalla.
+- «Restablecer» ahora mantiene todo el aspecto (tema, skin, fondo, letra, estilo y forma).
+- En la Junsun el mapa tapa casi todo el fondo: las skins se notan sobre todo en los colores, bordes y letra; el dibujo se ve en la barra de arriba, a través de las tarjetas y, sin mapa, mucho más.
 
 ### Código Pro: móvil ⇄ coche (27-nov)
 Personalizar → **Móvil y coche** → Código Pro. Un solo código para todas las apps Pro (ver `codigo-pro/LEEME - Código Pro.md` en el proyecto). Pro Inicio sincroniza el **tema, los botones de apps (barra y cuadro), el navegador elegido y los mensajes rápidos** (canal `inicio`, gana el último cambio). La colocación del mapa y las tarjetas, los widgets, las rutinas y el fondo quedan distintos en cada pantalla (decisión de Francisco). Archivos: `ProSync.java`, `SyncReceiver.java`, `assets/prosync.js` (iguales en las 5 apps).
@@ -96,6 +115,8 @@ El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra p
 | `app/src/main/assets/style.css` | Diseño (horizontal Junsun y vertical móvil), fondo y tarjetas transparentes |
 | `app/src/main/assets/app.js` | Hora, tiempo, botones, reproductor, cajón de apps, widgets, mensajes, rutinas, temas, fondos, ajustes, aviso de actualización |
 | `app/src/main/assets/fondos/*.svg` | Los 8 fondos dibujados |
+| `app/src/main/assets/fondos/sk/*.svg` | Los 42 fondos de las skins |
+| `app/src/main/assets/fonts/` | Letras de las skins (OFL) |
 | `MainActivity.java` | WebView a pantalla completa (dentro de un `FrameLayout` donde van los widgets) + puente `Android.*` (abrir apps, lista de apps, widgets, lo que suena, memorias de Pro Radio, teclas multimedia, teléfono, WhatsApp, navegar a un sitio, foto de fondo, ubicación, peticiones web, actualizar) + detección de arranque |
 | `Updater.java` | Comprueba e instala versiones nuevas |
 | `BootReceiver.java` | Abre Pro Inicio al encender el coche (si está activado), con la marca `pi_boot` para las rutinas |
@@ -105,6 +126,7 @@ El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra p
 Java, con una sola librería: `androidx.media3:media3-session` (para hablar con Pro Radio).
 
 ## 5. Historial
+- **1.0.23** Skins: 42 aspectos completos en 7 pestañas (con Estilo Nissan, Atleti y Bitcoin), «Sorpréndeme» y sección «Letra y forma» (5-dic).
 - **1.0.22** Personalizar más corto: los 5 ajustes del mapa propio solo salen con «Mapa de Pro Inicio»; el interruptor de la fecha solo sale cuando la fecha se ve; «Tarjeta verde de la calle» → «Tarjeta de la calle» (29-nov).
 - **1.0.21** Actualizaciones y botones «Descargar» de las apps Pro directamente desde ProApks (28-nov).
 - **1.0.20** Primera compilación tras mover el repo a ProApks (28-nov, sin cambios).
@@ -137,10 +159,11 @@ Java, con una sola librería: `androidx.media3:media3-session` (para hablar con 
 - **27-nov: el botón Teléfono nunca abre el marcador genérico de Android** (en la Junsun es Android Auto); las llamadas van por la app de teléfono Bluetooth de la pantalla.
 - **27-nov: las rutinas siempre avisan 5 s antes** (para poder cancelarlas) y abren el destino en el navegador con `geo:` (sin cambiar Pro Maps).
 - **28-nov: sin logos ni modelos reales de marcas en los fondos** (ni el de Nissan ni un Qashqai dibujado); para su coche, «Tu foto».
+- **5-dic: skins sin escudos, logos ni personajes.** El Atleti va con sus colores y rayas, sin escudo (es marca registrada); Estilo Nissan sin logo ni modelos reales. Para lo de verdad, «Tu foto» (la skin mantiene sus colores encima).
 - **29-nov: en Personalizar solo se enseñan los ajustes que hacen algo** con lo elegido (mapa propio o navegador, fecha visible o no). No se borra ningún ajuste: se esconden y vuelven a salir solos cuando sirven. Si se añade un ajuste nuevo, seguir la misma regla.
 
 ## 6. Próxima versión
-Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18, la 1.0.19 y la 1.0.22 (widget de Deezer, botón Teléfono, mensajes, rutinas, fondos y Personalizar) y mande capturas.
+Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18, la 1.0.19, la 1.0.22 y la 1.0.23 (widget de Deezer, botón Teléfono, mensajes, rutinas, fondos, Personalizar y skins) y mande capturas.
 
 ## 7. Ideas pendientes (no pedidas aún)
-Dónde he aparcado (Junsun → móvil por Código Pro), órdenes por voz, contactos de un toque, diseños guardados, pantalla de reposo, tarjeta «Mensajes» (contactos y mensajes en una tarjeta en vez de un botón).
+Dónde he aparcado (Junsun → móvil por Código Pro), órdenes por voz, contactos de un toque, diseños guardados, pantalla de reposo, elegir qué va en el hueco del mapa al quitarlo (tarjeta grande de música, widget grande, tiempo…), tarjeta «Mensajes» (contactos y mensajes en una tarjeta en vez de un botón).
