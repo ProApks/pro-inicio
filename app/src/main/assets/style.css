@@ -335,3 +335,47 @@ body.glass #mapCard { box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .fd i.none { background: repeating-linear-gradient(45deg, var(--card2) 0 10px, var(--card) 10px 20px); display: grid; place-items: center; font-style: normal; color: var(--muted); font-size: 26px; }
 .fd i.photo { display: grid; place-items: center; font-style: normal; font-size: 30px; background-color: var(--card2); }
 .fd span { display: block; padding: 7px 10px; font-size: 14px; font-weight: 600; }
+
+/* ---------- Skins (1.0.23): letra, estilo de tarjetas y forma. Las pone la skin; también se cambian sueltas en Personalizar ---------- */
+@font-face { font-family: "PI Anton"; src: url(fonts/Anton-Regular.ttf); font-display: swap; }
+@font-face { font-family: "PI Archivo"; src: url(fonts/ArchivoBlack-Regular.ttf); font-display: swap; }
+@font-face { font-family: "PI Bitter"; src: url(fonts/Bitter.ttf); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "PI Crimson"; src: url(fonts/CrimsonText-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PI Crimson"; src: url(fonts/CrimsonText-Bold.ttf); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "PI Mono"; src: url(fonts/AnonymousPro-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PI Mono"; src: url(fonts/AnonymousPro-Bold.ttf); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: "PI Comic"; src: url(fonts/ComicRelief-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PI Comic"; src: url(fonts/ComicRelief-Bold.ttf); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: "PI DM"; src: url(fonts/DMSans.ttf); font-weight: 100 1000; font-display: swap; }
+:root { --fontB: "Roboto", "Segoe UI", system-ui, sans-serif; --fontD: var(--fontB); --ai: 22%; --rb: 18px; }
+html, body { font-family: var(--fontB); }
+#hora, #bigHora, #spdBigV, .spv b, .ptitle, .stxt b, .wxnow b, .stw, .cardmsg b, #opts h3 { font-family: var(--fontD); }
+body.fD #hora, body.fD #bigHora, body.fD #spdBigV { letter-spacing: .02em; }
+.ai, .wgicon { border-radius: var(--ai); }
+.rb, .toprail .rb { border-radius: var(--rb); }
+
+/* Estilos de tarjeta */
+body.cs-outline .card, body.cs-outline #rail, body.cs-outline #mapCard { border: 2px solid var(--acc); }
+body.cs-neon .card, body.cs-neon #rail, body.cs-neon #mapCard { border: 1.5px solid var(--acc); box-shadow: 0 0 14px var(--glow), inset 0 0 22px rgba(255,255,255,.04); }
+body.cs-neon .rb.on { box-shadow: 0 0 0 2px var(--acc2), 0 0 26px var(--glow); }
+body.cs-paper .card, body.cs-paper #rail, body.cs-paper #mapCard { border-color: transparent; box-shadow: 0 10px 28px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.18); }
+body.cs-metal .card, body.cs-metal #rail, body.cs-metal #mapCard { border: 2px solid #c9ced8; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px #3a3f48, 0 10px 26px rgba(0,0,0,.45); }
+body.cs-pixel .card, body.cs-pixel #rail, body.cs-pixel #mapCard { border: 3px solid var(--acc); box-shadow: 6px 6px 0 rgba(0,0,0,.65); }
+body.cs-pixel .ai { box-shadow: 4px 4px 0 rgba(0,0,0,.6); }
+body.cs-comic .card, body.cs-comic #rail, body.cs-comic #mapCard { border: 3px solid #111; box-shadow: 6px 6px 0 #111; }
+body.cs-comic .ai { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
+
+/* Skins en Personalizar */
+.skcats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
+.skcats button { flex: 0 0 auto; padding: 10px 16px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: clamp(13px, 2.3vmin, 16px); white-space: nowrap; }
+.skcats button.on { background: var(--acc); color: var(--accTxt); border-color: var(--acc); }
+.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 26vmin, 210px), 1fr)); gap: 10px; margin-bottom: 8px; }
+.sk { position: relative; border-radius: 16px; overflow: hidden; border: 3px solid transparent; text-align: left; aspect-ratio: 16 / 10; background-size: cover; background-position: center; }
+.sk.on { border-color: var(--acc); box-shadow: 0 0 0 2px var(--glow); }
+.sk .skm { position: absolute; left: 10%; top: 14%; width: 46%; height: 50%; border-radius: 8px; }
+.sk .skc { position: absolute; right: 8%; top: 14%; width: 30%; height: 22%; border-radius: 6px; }
+.sk .skc2 { position: absolute; right: 8%; top: 42%; width: 30%; height: 22%; border-radius: 6px; }
+.sk .skn { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; font-size: clamp(13px, 2.3vmin, 16px); font-weight: 700; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.78)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk .sko { position: absolute; right: 8px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: var(--accTxt); display: none; place-items: center; font-weight: 800; }
+.sk.on .sko { display: grid; }

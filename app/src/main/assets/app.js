@@ -71,7 +71,7 @@
   };
 
   function themeVars(key) {
-    const t = THEMES[key] || THEMES.medianoche;
+    const t = pal(key) || THEMES.medianoche;
     const [, bg, card, card2, acc, acc2, p, apps, nav, light, accTxt, tile] = t;
     return {
       '--bg': bg, '--card': card, '--card2': card2,
@@ -90,16 +90,100 @@
       '--playerGlass': 'linear-gradient(160deg, ' + hexA(p[0], light ? 0.55 : 0.6) + ', ' + hexA(p[2], light ? 0.55 : 0.6) + ')'
     };
   }
+
+  // =====================================================================
+  //  SKINS (1.0.23): aspectos completos de un toque — colores + fondo + letra + estilo de tarjetas + forma.
+  //  Los fondos son dibujos propios (assets/fondos/sk). Después se puede cambiar cada cosa suelta.
+  // =====================================================================
+  const SKIN_CATS = { all: 'Todas', motor: '🏁 Motor', nissan: '🔴 Estilo Nissan', tecno: '💾 Tecnología', natu: '🌲 Naturaleza', fiesta: '🎄 Fiestas y estaciones', afic: '⭐ Aficiones', estilo: '✨ Estilos' };
+  // id: [categoría, letra, estilo de tarjetas, forma, oscurecer fondo, tarjetas transparentes, colores (como THEMES)]
+  const SKINS = {
+    circuito:  ['motor', 'anton', 'outline', 'soft', 0.45, true, ['Circuito', '#0e0f12', '#17191d', '#22252b', '#e10600', '#ff5a4f', ['#7a0a06', '#2a1214', '#141518'], '#2a1416', ['#e10600', '#a30400']]],
+    rally:     ['motor', 'bitter', 'normal', 'soft', 0.35, true, ['Rally', '#140a05', '#24140b', '#331d10', '#ff7a00', '#ffc15e', ['#8a3b0a', '#3a1a0a', '#1c0d05'], '#3a1f10', ['#d9620f', '#a44a0b'], false, '#1a0a00']],
+    gt:        ['motor', 'archivo', 'metal', 'square', 0.3, true, ['Gran Turismo', '#060607', '#121316', '#1c1e22', '#ffd000', '#fff07a', ['#5a4a00', '#1c1a10', '#0e0e10'], '#1d1b12', ['#e0b400', '#a68600'], false, '#111111']],
+    clasico:   ['motor', 'crimson', 'paper', 'pill', 0.1, true, ['Garaje clásico', '#efe4cf', '#fff9ee', '#f1e6d1', '#1c8f8a', '#c7322f', ['#bfe7e2', '#f4ece0', '#fff9ee'], '#f3e7d3', ['#c7322f', '#9b2522'], true, '#ffffff', '#9c9078']],
+    offroad:   ['motor', 'bitter', 'outline', 'soft', 0.3, true, ['Todoterreno', '#14170c', '#1f2414', '#2a311c', '#9aab45', '#d9d48a', ['#4e5a20', '#262c14', '#14170c'], '#2d3418', ['#6b7a28', '#4b561c'], false, '#141600']],
+    estelas:   ['motor', 'dm', 'normal', 'round', 0.3, true, ['Velocidad nocturna', '#04060d', '#0c1222', '#141c33', '#ff2a3d', '#7fd8ff', ['#1b3a6b', '#121a33', '#0a0f1f'], '#141f3d', ['#c81e33', '#8f1424']]],
+    rojocromo: ['nissan', 'dm', 'metal', 'soft', 0.2, true, ['Rojo y cromo', '#050505', '#121214', '#1c1c20', '#c3002f', '#ff3355', ['#5c0016', '#1f0a10', '#0c0c0e'], '#1c1014', ['#c3002f', '#8a0021']]],
+    cuadro:    ['nissan', 'dm', 'outline', 'round', 0.35, true, ['Cuadro de mandos', '#05070b', '#0c1118', '#141b26', '#3aa0ff', '#e8eef7', ['#1b3a66', '#0e1724', '#070a10'], '#121a28', ['#2b6cb0', '#1e4e8c']]],
+    morado:    ['nissan', 'dm', 'metal', 'soft', 0.15, true, ['Morado medianoche', '#0e0619', '#1a0b2e', '#26123f', '#a970ff', '#e0ccff', ['#4a1d7a', '#24103d', '#120621'], '#2a1446', ['#7c3aed', '#5b21b6']]],
+    electrico: ['nissan', 'dm', 'neon', 'pill', 0.2, true, ['Eléctrico', '#020a1c', '#06172b', '#0a2238', '#22d3ee', '#a5f3fc', ['#0e5a8a', '#082a44', '#031424'], '#0a2a44', ['#0891b2', '#0e7490'], false, '#00202b']],
+    blanco:    ['nissan', 'dm', 'metal', 'soft', 0.2, true, ['Todocamino blanco', '#0b1020', '#141b33', '#1c2544', '#e8edf5', '#c3002f', ['#3a4a80', '#1c2544', '#0b1020'], '#1f2a4d', ['#c3002f', '#8a0021'], false, '#111111']],
+    cyber:     ['tecno', 'mono', 'neon', 'square', 0.3, true, ['Cyberpunk', '#0a0218', '#150828', '#20103a', '#ff2bd6', '#00f0ff', ['#6a00ff', '#25074d', '#0e0820'], '#1f0b45', ['#00b8c4', '#007a85']]],
+    terminal:  ['tecno', 'mono', 'outline', 'square', 0.45, true, ['Terminal', '#010802', '#06140a', '#0b1f10', '#22c55e', '#86efac', ['#0f5132', '#082a18', '#03100a'], '#0a2414', ['#15803d', '#166534'], false, '#021006']],
+    hud:       ['tecno', 'mono', 'outline', 'square', 0.25, true, ['Cabina de avión', '#06090f', '#0d141e', '#152030', '#ffb000', '#ffd36b', ['#5a3d00', '#1a1a14', '#0d141e'], '#1a1d18', ['#c78800', '#8f6200'], false, '#140c00']],
+    holo:      ['tecno', 'dm', 'neon', 'soft', 0.2, true, ['Holograma', '#020b18', '#062033', '#0a2e47', '#22d3ee', '#a5f3fc', ['#0e7490', '#08334a', '#031524'], '#0a3350', ['#0891b2', '#0e7490'], false, '#00202b']],
+    placa:     ['tecno', 'mono', 'outline', 'square', 0.35, true, ['Placa base', '#03140c', '#08241a', '#0d3124', '#2fbf71', '#e0b64c', ['#1f6b45', '#0e2e20', '#051a10'], '#0f3524', ['#c79a2a', '#8f6c17'], false, '#021006']],
+    espacio:   ['tecno', 'dm', 'normal', 'pill', 0.2, true, ['Espacio', '#04030c', '#0e0b22', '#181336', '#a855f7', '#f0abfc', ['#5b21b6', '#26124a', '#0e0b22'], '#221a48', ['#7c3aed', '#5b21b6']]],
+    playa:     ['natu', 'dm', 'paper', 'pill', 0.05, true, ['Playa', '#e6f6fb', '#ffffff', '#e3f2f7', '#0891b2', '#f59e0b', ['#bdeaf5', '#e8f7fb', '#ffffff'], '#e5f4f8', ['#0e9f9a', '#0b7d79'], true, '#ffffff', '#8fb3bd']],
+    nordico:   ['natu', 'bitter', 'normal', 'round', 0.25, true, ['Bosque nórdico', '#07110d', '#10201a', '#173026', '#5fb58a', '#c8e6c9', ['#2f5446', '#173026', '#0a1814'], '#1a3428', ['#3f8a65', '#2c6a4b'], false, '#04140c']],
+    nevada:    ['natu', 'dm', 'normal', 'round', 0.25, true, ['Montaña nevada', '#0c1626', '#16233a', '#1f304d', '#7dd3fc', '#e0f2fe', ['#3f5577', '#1f304d', '#0c1626'], '#243656', ['#2b6cb0', '#1e4e8c'], false, '#062033']],
+    desierto:  ['natu', 'crimson', 'normal', 'soft', 0.25, true, ['Desierto', '#1a0c10', '#2a1418', '#3a1d20', '#f7a14a', '#ffd27a', ['#a14a2a', '#4a1f22', '#1f0d10'], '#3f1d1d', ['#c0602a', '#8f451e'], false, '#1a0c00']],
+    abismo:    ['natu', 'dm', 'normal', 'pill', 0.2, true, ['Océano profundo', '#020c1a', '#06192e', '#0a2440', '#38bdf8', '#bae6fd', ['#0e5d8a', '#073452', '#020c1a'], '#0b2c4d', ['#0e7fb3', '#0a5f86'], false, '#021626']],
+    tormenta:  ['natu', 'archivo', 'outline', 'round', 0.2, true, ['Tormenta', '#06080d', '#10141e', '#181e2c', '#9db8ff', '#e6f0ff', ['#2a3550', '#161c2a', '#0b0f18'], '#1c2436', ['#4a63b3', '#33478a'], false, '#0a1020']],
+    navidad:   ['fiesta', 'crimson', 'normal', 'pill', 0.15, true, ['Navidad', '#06170d', '#0d2617', '#13341f', '#e11d2e', '#ffd84a', ['#8f1220', '#2a1a12', '#0d2617'], '#1a2e1c', ['#c81e1e', '#8f1515']]],
+    invierno:  ['fiesta', 'dm', 'paper', 'pill', 0, true, ['Invierno', '#e9f3fd', '#ffffff', '#e1eefb', '#2563eb', '#60a5fa', ['#d3e6fb', '#eef5fe', '#ffffff'], '#e6f0fc', ['#1d4ed8', '#1e40af'], true, '#ffffff', '#8ea7c4']],
+    halloween: ['fiesta', 'comic', 'outline', 'soft', 0.2, true, ['Halloween', '#0e0517', '#1a0b28', '#26113a', '#ff7a00', '#c084fc', ['#6b21a8', '#2e0f45', '#140620'], '#2a1240', ['#e86a00', '#b34f00'], false, '#170800']],
+    primavera: ['fiesta', 'crimson', 'paper', 'pill', 0, true, ['Primavera', '#fff1f6', '#ffffff', '#fde7ef', '#db2777', '#65a30d', ['#fbd3e3', '#fff1f6', '#ffffff'], '#fcebf2', ['#65a30d', '#4d7c0f'], true, '#ffffff', '#b9a0ab']],
+    verano:    ['fiesta', 'dm', 'normal', 'pill', 0.15, true, ['Verano tropical', '#170c26', '#241338', '#311b4a', '#ff6f59', '#ffd166', ['#d76d77', '#5a2a5e', '#241338'], '#3a1c4f', ['#ff6f59', '#d94a36'], false, '#200a05']],
+    otono:     ['fiesta', 'bitter', 'paper', 'soft', 0.25, true, ['Otoño', '#140904', '#22120a', '#30190e', '#e8590c', '#fab005', ['#9a3412', '#3d1a0c', '#1d0e06'], '#36190d', ['#c2410c', '#9a3412']]],
+    lujo:      ['estilo', 'crimson', 'outline', 'square', 0.1, true, ['Lujo', '#070605', '#12100c', '#1c1912', '#d4af37', '#f5e6a8', ['#5a4818', '#1f1a10', '#0e0c08'], '#1f1a10', ['#b8952b', '#8a6f1f'], false, '#141000']],
+    minimal:   ['estilo', 'dm', 'paper', 'soft', 0, false, ['Minimalista', '#f4f4f1', '#ffffff', '#ecece7', '#1f1f1f', '#6b6b6b', ['#ededea', '#f7f7f5', '#ffffff'], '#f1f1ee', ['#1f1f1f', '#3a3a3a'], true, '#ffffff', '#a3a39b']],
+    madera:    ['estilo', 'bitter', 'paper', 'soft', 0.2, true, ['Madera y cuero', '#140b07', '#24150d', '#321e13', '#d9a35f', '#f3d5a3', ['#6b3f1f', '#2e1a10', '#160c07'], '#33200f', ['#a0662c', '#7a4d20'], false, '#1a0e00']],
+    japon:     ['estilo', 'crimson', 'paper', 'soft', 0.15, true, ['Japón', '#111a33', '#1a2547', '#23315a', '#e2324a', '#f9c6d3', ['#7a1022', '#26304f', '#111a33'], '#26335c', ['#c8102e', '#940c22']]],
+    synthwave: ['estilo', 'archivo', 'neon', 'soft', 0.15, true, ['Synthwave', '#0d0221', '#1a0638', '#260a4d', '#ff2bd6', '#ffe66d', ['#ff2b91', '#3c096c', '#12002b'], '#2e0a5c', ['#ff6b35', '#d9481b'], false, '#1a0010']],
+    arcade:    ['estilo', 'mono', 'pixel', 'square', 0.2, true, ['Arcade', '#08081a', '#12122e', '#1b1b44', '#ffd23b', '#3bc8ff', ['#3b3bff', '#16164d', '#08081a'], '#1d1d5c', ['#ff3b6b', '#c81e4a'], false, '#140f00']],
+    comic:     ['estilo', 'comic', 'comic', 'soft', 0.05, false, ['Cómic', '#ffd60a', '#ffffff', '#fff6c2', '#e0261b', '#1d4ed8', ['#ffe066', '#fff4b0', '#ffffff'], '#fff3a8', ['#1d4ed8', '#1e3a8a'], true, '#ffffff', '#8a7a2a']],
+    tactico:   ['estilo', 'bitter', 'outline', 'square', 0.35, true, ['Táctico', '#12140a', '#1c2012', '#262c19', '#c2b280', '#e8e2c0', ['#4b5320', '#262c19', '#12140a'], '#2a3019', ['#6b6b3a', '#4b5320'], false, '#141000']],
+    acuarela:  ['estilo', 'crimson', 'paper', 'pill', 0, true, ['Acuarela', '#fbf8f3', '#ffffff', '#f6efe6', '#9d5cd6', '#e87aa0', ['#efd9f7', '#f9f0fb', '#ffffff'], '#f6ecf7', ['#5aa889', '#3f8a6c'], true, '#ffffff', '#b5a8bd']],
+    estadio:   ['afic', 'archivo', 'normal', 'soft', 0.35, true, ['Estadio', '#061a0b', '#0c2814', '#12361c', '#4ade80', '#f4fff4', ['#166534', '#0c2814', '#061a0b'], '#12361c', ['#16a34a', '#15803d'], false, '#04200c']],
+    rojiblanco: ['afic', 'archivo', 'normal', 'soft', 0.35, true, ['Atleti', '#0c0f24', '#161a3a', '#1f2550', '#cb3524', '#ffffff', ['#cb3524', '#3a1a2e', '#161a3a'], '#272e61', ['#cb3524', '#9e2819']]],
+    bitcoin:   ['afic', 'mono', 'outline', 'soft', 0.3, true, ['Bitcoin', '#0b0906', '#16120b', '#211a10', '#f7931a', '#ffc46b', ['#8a4f0a', '#2a1d0d', '#120e08'], '#2a1f10', ['#f7931a', '#c46f0c'], false, '#140a00']],
+    cafe:      ['estilo', 'crimson', 'paper', 'pill', 0.3, true, ['Café', '#140c08', '#22150e', '#2f1d14', '#c08a5b', '#f3e3cc', ['#6b3f22', '#2b1a12', '#140c08'], '#352216', ['#8a5a34', '#6b4426'], false, '#1a0e00']]
+  };
+  // Los colores de cada skin funcionan como un tema más (clave «sk_<id>»), sin salir en la lista de temas
+  const pal = (key) => THEMES[key] || (key && key.indexOf('sk_') === 0 && SKINS[key.slice(3)] ? SKINS[key.slice(3)][6] : null);
+  const FONTS = {
+    sys: ['Normal', ''], dm: ['Moderna', '"PI DM"'], anton: ['Carreras', '"PI Anton"', true], archivo: ['Gruesa', '"PI Archivo"', true],
+    bitter: ['Robusta', '"PI Bitter"'], crimson: ['Elegante', '"PI Crimson"'], mono: ['Máquina', '"PI Mono"'], comic: ['Cómic', '"PI Comic"']
+  };
+  const CSTYLES = { normal: 'Normal', outline: 'Borde de color', neon: 'Neón', paper: 'Sombra', metal: 'Metal', pixel: 'Píxel', comic: 'Cómic' };
+  const SHAPES = { round: ['Redonda', 'clamp(14px, 2.4vmin, 24px)', '22%', '18px'], soft: ['Suave', 'clamp(8px, 1.3vmin, 12px)', '16%', '10px'],
+    square: ['Recta', '3px', '6%', '4px'], pill: ['Muy redonda', 'clamp(22px, 4vmin, 36px)', '50%', '50%'] };
+  function applyLook() {
+    const r = document.documentElement.style, b = document.body;
+    const f = FONTS[cfg.font] || FONTS.sys, sys = '"Roboto", "Segoe UI", system-ui, sans-serif';
+    // Las letras «solo para títulos» (Carreras, Gruesa) dejan el resto con la letra normal, que se lee mejor
+    r.setProperty('--fontB', f[1] && !f[2] ? f[1] + ', ' + sys : sys);
+    r.setProperty('--fontD', f[1] ? f[1] + ', ' + sys : sys);
+    b.classList.toggle('fD', !!f[2]);
+    Object.keys(CSTYLES).forEach((k) => b.classList.toggle('cs-' + k, cfg.cstyle === k));
+    const sh = SHAPES[cfg.shape] || SHAPES.round;
+    r.setProperty('--r', sh[1]); r.setProperty('--ai', sh[2]); r.setProperty('--rb', sh[3]);
+    // Con una skin, las tarjetas transparentes dejan ver más el dibujo de fondo
+    const t = pal(cfg.theme);
+    if (cfg.skin && t) {
+      const light = !!t[9];
+      r.setProperty('--glass', light ? 'rgba(255,255,255,.5)' : hexA(t[2], 0.45));
+      r.setProperty('--playerGlass', 'linear-gradient(160deg, ' + hexA(t[6][0], light ? 0.5 : 0.55) + ', ' + hexA(t[6][2], light ? 0.45 : 0.45) + ')');
+    }
+  }
+  function applySkin(id) {
+    const s = SKINS[id]; if (!s) return;
+    Object.assign(cfg, { skin: id, theme: 'sk_' + id, bg: 'sk_' + id, font: s[1], cstyle: s[2], shape: s[3], bgDim: s[4], glass: s[5] });
+  }
   // ---------- Fondos de pantalla (dibujos propios en assets/fondos o una foto del aparato) ----------
   const FONDOS = {
     none: 'Sin fondo', photo: 'Tu foto', carretera: 'Carretera de noche', ciudad: 'Ciudad de noche', montanas: 'Amanecer',
     aurora: 'Aurora', ondas: 'Ondas', rojo: 'Rojo y negro', carbono: 'Fibra de carbono', todocamino: 'Todocamino blanco'
   };
+  Object.keys(SKINS).forEach((k) => { FONDOS['sk_' + k] = SKINS[k][6][0]; });
+  const bgUrl = (k) => k.indexOf('sk_') === 0 ? 'fondos/sk/' + k.slice(3) + '.svg' : 'fondos/' + k + '.svg';
   let photoUrl = '';
   try { photoUrl = A.bgPath ? A.bgPath() : ''; } catch (e) { photoUrl = ''; }
   function applyBg() {
     const k = cfg.bg || 'none';
-    const url = k === 'photo' ? photoUrl : (k !== 'none' && FONDOS[k] ? 'fondos/' + k + '.svg' : '');
+    const url = k === 'photo' ? photoUrl : (k !== 'none' && FONDOS[k] ? bgUrl(k) : '');
     $('bg').style.backgroundImage = url ? 'url("' + url + '")' : '';
     document.body.classList.toggle('hasBg', !!url);
     document.body.classList.toggle('glass', !!url && cfg.glass !== false);
@@ -109,8 +193,9 @@
     applyBg();
     const v = themeVars(cfg.theme), r = document.documentElement.style;
     Object.keys(v).forEach((k) => r.setProperty(k, v[k]));
+    applyLook();
   }
-  const isLightTheme = () => !!(THEMES[cfg.theme] || [])[9];
+  const isLightTheme = () => !!(pal(cfg.theme) || [])[9];
 
   // =====================================================================
   //  APPS PRO, ACCIONES Y CONFIGURACIÓN
@@ -156,6 +241,7 @@
     map: true, mapMode: 'nav', mapStyle: 'auto', b3d: true, street: true, speed: true, mapBtns: true,
     side: 'right', top: 'music', bottom: 'apps',
     rail: true, railPos: 'top', bg: 'none', bgDim: 0.35, glass: true,
+    skin: '', font: 'sys', cstyle: 'normal', shape: 'round',
     railItems: [{ t: 'act', id: 'home' }, { t: 'act', id: 'nav' }, { t: 'pro', id: 'radio' }, { t: 'act', id: 'phone' },
       { t: 'act', id: 'apps' }, { t: 'act', id: 'settings' }, { t: 'pro', id: 'obd' }],
     grid: [{ t: 'pro', id: 'maps' }, { t: 'pro', id: 'radio' }, { t: 'pro', id: 'obd' }, { t: 'pro', id: 'garaje' },
@@ -1344,6 +1430,7 @@
   // =====================================================================
   function openSettings() { closeSheets(); renderOpts(); $('ajustes').classList.remove('hide'); $('opts').scrollTop = 0; }
 
+  let skCat = 'all';
   function renderOpts() {
     const o = $('opts');
     const keep = o.scrollTop;
@@ -1395,6 +1482,40 @@
       o.appendChild(d);
     };
 
+    // --- Skins: aspecto completo de un toque
+    h3('Skins');
+    const cats = document.createElement('div'); cats.className = 'skcats';
+    Object.keys(SKIN_CATS).forEach((c) => {
+      const b = document.createElement('button'); b.textContent = SKIN_CATS[c]; b.className = skCat === c ? 'on' : '';
+      b.addEventListener('click', () => { skCat = c; renderOpts(); });
+      cats.appendChild(b);
+    });
+    const rnd = document.createElement('button'); rnd.textContent = '🎲 Sorpréndeme';
+    rnd.addEventListener('click', () => {
+      const ks = Object.keys(SKINS).filter((k) => k !== cfg.skin);
+      const k = ks[Math.floor(Math.random() * ks.length)];
+      applySkin(k); save(); drawAll(); renderOpts(); toast('Skin «' + SKINS[k][6][0] + '»');
+    });
+    cats.appendChild(rnd);
+    o.appendChild(cats);
+    const skg = document.createElement('div'); skg.className = 'skins';
+    Object.keys(SKINS).filter((k) => skCat === 'all' || SKINS[k][0] === skCat).forEach((k) => {
+      const t = SKINS[k][6], b = document.createElement('button');
+      b.className = 'sk' + (cfg.skin === k ? ' on' : '');
+      b.style.backgroundImage = 'url(fondos/sk/' + k + '.svg)';
+      const rad = (SHAPES[SKINS[k][3]] || SHAPES.round)[3] === '50%' ? '12px' : (SKINS[k][3] === 'square' ? '2px' : '7px');
+      b.innerHTML = '<i class="skm" style="background:' + hexA(t[2], 0.88) + ';border:2px solid ' + t[4] + ';border-radius:' + rad + '"></i>' +
+        '<i class="skc" style="background:linear-gradient(160deg,' + t[6][0] + ',' + t[6][2] + ');border-radius:' + rad + '"></i>' +
+        '<i class="skc2" style="background:' + t[4] + ';border-radius:' + rad + '"></i><span class="skn"></span><span class="sko">✓</span>';
+      const n = b.querySelector('.skn'); n.textContent = t[0];
+      const f = FONTS[SKINS[k][1]]; if (f && f[1]) n.style.fontFamily = f[1] + ', sans-serif';
+      b.addEventListener('click', () => { applySkin(k); save(); drawAll(); renderOpts(); toast('Skin «' + t[0] + '» puesta'); });
+      skg.appendChild(b);
+    });
+    o.appendChild(skg);
+    if (cfg.skin && SKINS[cfg.skin]) row('Skin puesta: ' + SKINS[cfg.skin][6][0], 'Abajo puedes cambiar los colores, el fondo, la letra o el estilo por separado', null);
+    else if (cfg.skin === '' && cfg.theme.indexOf('sk_') === 0) row('Skin cambiada a tu gusto', 'Has tocado algo suelto; toca una skin para volver a ponerla entera', null);
+
     // --- Tema
     h3('Tema de colores');
     const th = document.createElement('div'); th.className = 'themes';
@@ -1405,7 +1526,7 @@
       b.style.color = t[9] ? '#141a2b' : '#f2f5ff';
       b.innerHTML = '<div class="sw4"><i style="background:linear-gradient(160deg,' + t[6][0] + ',' + t[6][2] + ')"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[5] + '"></i></div><span></span>';
       b.querySelector('span').textContent = t[0];
-      b.addEventListener('click', () => set('theme', k));
+      b.addEventListener('click', () => { cfg.skin = ''; set('theme', k); });
       th.appendChild(b);
     });
     o.appendChild(th);
@@ -1413,17 +1534,17 @@
     // --- Fondo
     h3('Fondo de pantalla');
     const fd = document.createElement('div'); fd.className = 'fondos';
-    Object.keys(FONDOS).forEach((k) => {
+    Object.keys(FONDOS).filter((k) => k !== 'sk_blanco' || cfg.bg === k).forEach((k) => {
       const b = document.createElement('button');
       b.className = 'fd' + ((cfg.bg || 'none') === k ? ' on' : '');
       const prev = k === 'none' ? '<i class="none">∅</i>' :
         k === 'photo' ? (photoUrl ? '<i style="background-image:url(&quot;' + esc(photoUrl) + '&quot;)"></i>' : '<i class="photo">🖼️</i>') :
-        '<i style="background-image:url(fondos/' + k + '.svg)"></i>';
+        '<i style="background-image:url(' + bgUrl(k) + ')"></i>';
       b.innerHTML = prev + '<span></span>';
       b.querySelector('span').textContent = FONDOS[k];
       b.addEventListener('click', () => {
         if (k === 'photo' && !photoUrl) { pickPhoto(); return; }
-        set('bg', k);
+        cfg.skin = ''; set('bg', k);
       });
       fd.appendChild(b);
     });
@@ -1433,6 +1554,16 @@
       row('Oscurecer el fondo', 'Para leer mejor encima', seg({ '0': 'Nada', '0.2': 'Poco', '0.35': 'Medio', '0.55': 'Mucho' }, String(cfg.bgDim == null ? 0.35 : cfg.bgDim), (v) => set('bgDim', parseFloat(v))));
       row('Tarjetas transparentes', 'Se ve el fondo a través de las tarjetas', sw(cfg.glass !== false, (v) => set('glass', v)));
     }
+
+    // --- Letra, tarjetas y forma (las pone la skin; aquí se cambian sueltas)
+    h3('Letra y forma');
+    const loose = (k) => (v) => { cfg.skin = ''; set(k, v); };
+    const fo = {}; Object.keys(FONTS).forEach((k) => { fo[k] = FONTS[k][0]; });
+    const fseg = row('Letra', 'Carreras y Gruesa solo cambian la hora y los títulos', seg(fo, cfg.font, loose('font')));
+    fseg.querySelectorAll('.seg button').forEach((bt, i) => { const f = FONTS[Object.keys(FONTS)[i]][1]; if (f) bt.style.fontFamily = f + ', sans-serif'; });
+    row('Estilo de las tarjetas', '', seg(CSTYLES, cfg.cstyle, loose('cstyle')));
+    const so = {}; Object.keys(SHAPES).forEach((k) => { so[k] = SHAPES[k][0]; });
+    row('Forma de esquinas e iconos', '', seg(so, cfg.shape, loose('shape')));
 
     // --- Mapa
     h3('Mapa');
@@ -1511,7 +1642,7 @@
     if (loc) lr.querySelector('small').classList.add('ok');
     row('Actualizaciones', 'Versión ' + A.version(), btn('🔄 Buscar', () => { toast('Buscando actualización…'); A.checkUpdate(true); }));
     row('Volver al diseño original', 'Deja botones, tarjetas y tema como al principio', btn('Restablecer', () => menu('¿Restablecer el diseño?', [
-      ['Sí, restablecer', () => { const t = cfg.theme; cfg = DEFAULT_CFG(); cfg.theme = t; save(); drawAll(); renderOpts(); toast('Diseño restablecido'); }, 'red']
+      ['Sí, restablecer', () => { const keep = {}; ['theme', 'skin', 'bg', 'bgDim', 'glass', 'font', 'cstyle', 'shape'].forEach((k) => { keep[k] = cfg[k]; }); cfg = Object.assign(DEFAULT_CFG(), keep); save(); drawAll(); renderOpts(); toast('Diseño restablecido'); }, 'red']
     ]), 'ghost'));
     const tip = document.createElement('div'); tip.className = 'muted'; tip.style.padding = '8px 4px';
     tip.textContent = 'Truco: mantén pulsado cualquier botón, tarjeta o el mapa para cambiarlo directamente. Mantén pulsada la hora para volver aquí.';

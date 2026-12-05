@@ -1,2 +1,3 @@
-• Personalizar más corto: los ajustes del mapa propio (estilo, 3D, tarjeta de la calle, velocidad y botones + −) solo salen si eliges «Mapa de Pro Inicio»
-• El interruptor de la fecha solo sale cuando la fecha se puede ver
+• Skins: 42 aspectos completos de un toque (colores, fondo dibujado, letra, estilo de tarjetas y forma), en 7 temas: Motor, Estilo Nissan, Tecnología, Naturaleza, Fiestas y estaciones, Aficiones (Atleti, Bitcoin, Estadio) y Estilos. Botón «🎲 Sorpréndeme»
+• Nueva sección «Letra y forma»: 8 letras, 7 estilos de tarjeta y 4 formas de esquinas, para cambiarlos sueltos
+• 42 fondos nuevos también en «Fondo de pantalla»
