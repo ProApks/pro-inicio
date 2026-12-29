@@ -29,6 +29,16 @@
         </intent>
         <package android:name="es.proobd.app" />
         <package android:name="es.progaraje.app" />
+        <!-- Horizon Nav (GitHub y Google Play) y cualquier navegador que sepa ponerse en la tarjeta -->
+        <package android:name="com.headunit.nav.public" />
+        <package android:name="com.headunit.nav.play" />
+        <intent>
+            <action android:name="es.proinicio.app.CARD" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
     </queries>
 
     <application

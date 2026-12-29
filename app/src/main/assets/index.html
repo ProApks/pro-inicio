@@ -28,6 +28,13 @@
   <section id="mapCard">
     <div id="map"></div>
     <div id="mapOff" class="hide"><div>🗺️</div><b>Sin mapa</b><span>Aparecerá cuando haya internet</span></div>
+    <div id="navPanel" class="navpanel hide">
+      <div class="nph"><span id="npIcon" class="npicon"></span><b id="npName"></b>
+        <button id="npWin" class="npbtn ghost hide">Ventana libre</button><button id="npOpen" class="npbtn">Abrir ⤢</button></div>
+      <div class="npsearch"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+        <input id="npQ" type="search" autocomplete="off" enterkeyhint="go" placeholder="¿A dónde vamos?"><button id="npGo" class="npbtn">Ir</button></div>
+      <div id="npChips" class="npchips"></div>
+    </div>
     <div id="cardMsg" class="cardmsg hide"><div id="cmIcon" class="cmicon"></div><b id="cmTitle"></b><span id="cmText"></span><div id="cmBtns" class="cmbtns"></div></div>
     <button id="street" class="street">
       <svg viewBox="0 0 24 24"><path d="M12 3 5 13h4.5v8h5v-8H19z"/></svg>

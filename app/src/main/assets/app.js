@@ -460,7 +460,7 @@
     app.classList.toggle('noMap', !cfg.map);
     $('rail').classList.toggle('hide', !cfg.rail);
     $('mapCard').classList.toggle('hide', !cfg.map);
-    const own = cardKind() === 'own';
+    const k0 = cardKind(), own = k0 === 'own', ownMap = own || k0 === 'launch';
     $('street').classList.toggle('hide', !cfg.street || !own);
     $('speedCard').classList.toggle('hide', !cfg.speed || !own);
     document.querySelector('.mapbtns').classList.toggle('hide', !cfg.mapBtns || !own);
@@ -472,7 +472,8 @@
     $('cityName').textContent = store.get('city', '') || navLabel();
     $('hint').textContent = 'Navegar con ' + navLabel();
     if (!streetKnown) $('streetSub').textContent = 'Toca para navegar con ' + navLabel();
-    if (cfg.map && own) { initMap(); setTimeout(() => { if (map) map.resize(); }, 60); }
+    if (cfg.map && ownMap) { initMap(); setTimeout(() => { if (map) map.resize(); }, 60); }
+    drawNavPanel();
     setTimeout(syncCard, 80);
     setTimeout(syncWidgets, 80);
     if (cards.includes('weather')) loadWeather(false);
@@ -657,6 +658,7 @@
     meMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(start).addTo(map);
     map.on('style.load', add3d);
     map.on('load', () => {
+      setTimeout(padMap, 100);
       mapReady = true; mapLoading = false;
       $('mapOff').classList.add('hide');
       if (loc) moveMap(true);
@@ -709,7 +711,7 @@
   ]));
   function chooseNav() {
     pick({ title: 'Navegador de la tarjeta del mapa', acts: false }, (x) => {
-      cfg.nav = isProMaps(x) ? { t: 'pro', id: 'maps' } : x; save(); cardState = ''; winOpenedOnce = false; drawLayout();
+      cfg.nav = isProMaps(x) ? { t: 'pro', id: 'maps' } : x; cfg.navWin = false; extFailed = ''; save(); cardState = ''; winOpenedOnce = false; drawLayout();
       if (!$('ajustes').classList.contains('hide')) renderOpts();
       toast('Navegador: ' + labelOf(x));
     });
@@ -757,10 +759,26 @@
   // =====================================================================
   // Pro Maps cuenta como Pro Maps aunque se haya elegido desde «Todas las apps»
   const isProMaps = (it) => !!it && ((it.t === 'pro' && it.id === 'maps') || (it.t === 'app' && it.pkg === PRO.maps.pkg));
+  // Otro navegador (Horizon Nav, Waze, Google Maps…):
+  //  · 'ext'    → sabe ponerse en la tarjeta (protocolo abierto «es.proinicio.app.CARD», como Pro Maps)
+  //  · 'window' → ventana libre, solo si la pantalla la permite y se ha pedido
+  //  · 'launch' → mapa de Pro Inicio + panel para buscar y mandar el destino a ese navegador (lo normal)
+  const extCache = {};
+  let extFailed = '';
+  function extOk() {
+    const p = navPkg();
+    if (!p || extFailed === p) return false;
+    if (!(p in extCache)) { try { extCache[p] = !!A.cardSupport(p); } catch (e) { extCache[p] = false; } }
+    return extCache[p];
+  }
   function cardKind() {
     if (!cfg.map || cfg.mapMode === 'own') return 'own';
-    return isProMaps(cfg.nav) ? 'promaps' : 'window';
+    if (isProMaps(cfg.nav)) return 'promaps';
+    if (extOk()) return 'ext';
+    if (cfg.navWin && A.freeform()) return 'window';
+    return 'launch';
   }
+  const isHorizon = () => /^com\.headunit\.nav\./.test(navPkg() || '');
   const navPkg = () => cfg.nav.t === 'pro' ? PRO[cfg.nav.id].pkg : cfg.nav.pkg;
   const navCls = () => cfg.nav.t === 'app' ? (cfg.nav.cls || '') : '';
   let cardState = '';
@@ -786,8 +804,8 @@
   }
   function drawCardMsg() {
     const k = cardKind();
-    $('cardMsg').classList.toggle('hide', k === 'own');
-    if (k === 'own') return;
+    $('cardMsg').classList.toggle('hide', k === 'own' || k === 'launch');
+    if (k === 'own' || k === 'launch') return;
     const ownMap = ['Usar el mapa de Pro Inicio', () => { cfg.mapMode = 'own'; save(); drawLayout(); }, 'ghost'];
     if (k === 'promaps') {
       if (cardState === 'noperm') {
@@ -806,26 +824,40 @@
       }
       return;
     }
-    // Otro navegador: ventana libre
     const name = navLabel();
-    if (!A.freeform()) {
-      cardMsg(name + ' en la tarjeta',
-        'Tu pantalla tiene que permitir «ventanas libres» (solo una vez):\n1) Ajustes > Información > toca 7 veces «Número de compilación».\n2) Ajustes > Sistema > Opciones de desarrollador > activa «Habilitar ventanas de formato libre» y «Forzar el redimensionamiento de las actividades».\n3) Reinicia la pantalla.' + info,
-        [['Abrir opciones de desarrollador', () => A.devSettings()], ['Abrir ' + name, () => runItem(cfg.nav), 'ghost'], ownMap]);
+    const launchBtn = ['Usar el panel de ' + name, () => { cfg.navWin = false; extFailed = navPkg(); save(); cardState = ''; drawLayout(); }, 'ghost'];
+    if (k === 'ext') {
+      if (cardState === 'noperm') {
+        cardMsg('Falta un permiso de ' + name,
+          'Para verse dentro de esta tarjeta, ' + name + ' necesita «Mostrar sobre otras apps».\n1) Toca «Dar permiso».  2) Activa el interruptor.  3) Vuelve atrás.',
+          [['Dar permiso', () => A.cardPermissionFor(navPkg())], launchBtn]);
+      } else if (cardState === 'error' || cardState === 'noext') {
+        cardMsg('No se pudo poner ' + name + ' en la tarjeta', 'Ábrela una vez, espera a que cargue y vuelve a Pro Inicio.',
+          [['Reintentar', () => { cardState = ''; drawCardMsg(); A.cardRetry(); }], ['Abrir ' + name, () => runItem(cfg.nav), 'ghost'], launchBtn]);
+      } else {
+        cardMsg('Abriendo ' + name + '…', name + ' aparecerá aquí en unos segundos.', []);
+      }
       return;
     }
+    // Otro navegador: ventana libre
     let dg = {};
     try { dg = JSON.parse(A.diag()); } catch (e) { /* versión antigua */ }
     const info = dg.sdk ? '\n\nEsta pantalla: Android ' + androidName(dg.sdk) + ' por dentro · ventanas libres: ' + (dg.freeform ? 'activadas' : 'NO activadas') +
       ' · redimensionar: ' + (dg.resizable ? 'sí' : 'no') : '';
+    if (!A.freeform()) {
+      cardMsg(name + ' en la tarjeta',
+        'Tu pantalla tiene que permitir «ventanas libres» (solo una vez):\n1) Ajustes > Información > toca 7 veces «Número de compilación».\n2) Ajustes > Sistema > Opciones de desarrollador > activa «Habilitar ventanas de formato libre» y «Forzar el redimensionamiento de las actividades».\n3) Reinicia la pantalla.' + info,
+        [['Abrir opciones de desarrollador', () => A.devSettings()], ['Abrir ' + name, () => runItem(cfg.nav), 'ghost'], launchBtn]);
+      return;
+    }
     if (cardState === 'winfull') {
       cardMsg(name + ' se abrió a pantalla completa',
         'Esta pantalla no deja abrir otras apps en ventana. Prueba esto:\n1) Ajustes > Sistema > Opciones de desarrollador: activa «Habilitar ventanas de formato libre» y «Forzar el redimensionamiento de las actividades».\n2) Reinicia y vuelve a probar.\nSi sigue igual, tu pantalla no lo permite: usa Pro Maps, que sí va dentro de la tarjeta.' + info,
-        [['Probar otra vez', () => { cardState = ''; openNavWindow(); }], ['Opciones de desarrollador', () => A.devSettings(), 'ghost'], ownMap]);
+        [['Probar otra vez', () => { cardState = ''; openNavWindow(); }], ['Opciones de desarrollador', () => A.devSettings(), 'ghost'], launchBtn]);
       return;
     }
     cardMsg(name, 'Se abre en una ventana encima de esta tarjeta. Puedes usarla con normalidad.' + info,
-      [['Abrir ' + name + ' aquí', openNavWindow], ownMap]);
+      [['Abrir ' + name + ' aquí', openNavWindow], launchBtn]);
     if (!winOpenedOnce) { winOpenedOnce = true; setTimeout(openNavWindow, 1500); }
   }
   function androidName(sdk) {
@@ -840,11 +872,83 @@
     }, 150);
   }
 
+
+  // =====================================================================
+  //  PANEL DEL NAVEGADOR (Horizon Nav, Waze, Google Maps…)
+  //  Android no deja meter la pantalla de otra app en la tarjeta. Así que la tarjeta enseña el mapa de Pro Inicio
+  //  y este panel: buscas aquí y el destino se abre en tu navegador (enlaces geo:, que entienden todos).
+  // =====================================================================
+  let npStop = false;
+  const NP_QUICK = [['⛽', 'Gasolinera', 'gasolinera'], ['🅿️', 'Aparcar', 'parking'], ['🔌', 'Cargador', 'cargador eléctrico'], ['🍽️', 'Comer', 'restaurante']];
+  function drawNavPanel() {
+    const show = cardKind() === 'launch';
+    $('navPanel').classList.toggle('hide', !show);
+    if (!show) return;
+    $('npIcon').innerHTML = tileHtml(cfg.nav);
+    $('npName').textContent = navLabel();
+    $('npQ').placeholder = '¿A dónde vamos?';
+    $('npWin').classList.toggle('hide', !A.freeform());
+    const box = $('npChips'); box.innerHTML = '';
+    const chip = (ico, txt, fn, lp, cls) => {
+      const b = document.createElement('button'); b.className = 'npchip ' + (cls || '');
+      b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = ico; b.querySelector('span').textContent = txt;
+      b.addEventListener('click', fn); if (lp) longPress(b, lp); box.appendChild(b);
+    };
+    const pl = cfg.navPlaces || {};
+    [['home', '🏠', 'Casa'], ['work', '💼', 'Trabajo']].forEach(([k, ico, txt]) => {
+      const p = pl[k];
+      chip(ico, p ? txt : txt + ' +', () => p ? navGo(p) : setNavPlace(k, txt), () => setNavPlace(k, txt), p ? '' : 'empty');
+    });
+    // Horizon Nav: «Parada» hace que el próximo destino se añada como parada si ya vas en ruta
+    if (isHorizon()) chip('➕', 'Parada', () => { npStop = !npStop; drawNavPanel(); toast(npStop ? 'El próximo destino se añade como parada' : 'Parada quitada'); }, null, npStop ? 'on' : '');
+    NP_QUICK.forEach(([ico, txt, q]) => chip(ico, txt, () => navGo({ q, name: txt })));
+    (cfg.navRecent || []).slice(0, 5).forEach((p, i) => chip('🕘', p.name, () => navGo(p), () => menu(p.name, [
+      ['🧭  Ir', () => navGo(p)],
+      ['🗑️  Quitar de recientes', () => { cfg.navRecent.splice(i, 1); save(); drawNavPanel(); }]
+    ])));
+    setTimeout(padMap, 50);
+  }
+  function padMap() {
+    if (!map) return;
+    const on = cardKind() === 'launch', h = on ? $('navPanel').offsetHeight + 12 : 0;
+    try { map.setPadding({ top: 0, left: 0, right: 0, bottom: h }); } catch (e) { /* mapa de pruebas */ }
+  }
+  function setNavPlace(k, txt) {
+    pickPlace((p) => { cfg.navPlaces = cfg.navPlaces || {}; cfg.navPlaces[k] = { name: txt, lat: p.lat, lon: p.lon }; save(); drawNavPanel(); toast(txt + ' guardado'); });
+  }
+  /** Manda el destino al navegador: unas coordenadas abren la ruta; un texto abre su buscador ya escrito. */
+  function navGo(p) {
+    const stop = isHorizon() && npStop;
+    let uri;
+    if (p.lat != null) uri = 'geo:0,0?q=' + p.lat + ',' + p.lon + '(' + encodeURIComponent((p.name || '').replace(/[()]/g, '')) + ')';
+    else uri = 'geo:0,0?q=' + encodeURIComponent(p.q);
+    if (stop) uri += '&intent=add_a_stop';
+    if (p.q && !NP_QUICK.some((x) => x[2] === p.q) || p.lat != null && p.name !== 'Casa' && p.name !== 'Trabajo') {
+      const r = (cfg.navRecent || []).filter((x) => x.name !== p.name);
+      r.unshift(p); cfg.navRecent = r.slice(0, 8); save();
+    }
+    let ok = false;
+    try { ok = A.navUri(navPkg(), uri); } catch (e) { ok = false; }
+    if (!ok) { toast('No se pudo abrir ' + navLabel()); return; }
+    $('npQ').value = ''; npStop = false;
+    setTimeout(drawNavPanel, 400);
+  }
+  function npSearch() {
+    const q = $('npQ').value.trim();
+    if (q.length < 2) { toast('Escribe un sitio, una dirección o una calle'); $('npQ').focus(); return; }
+    $('npQ').blur(); navGo({ q, name: q });
+  }
+  $('npGo').addEventListener('click', npSearch);
+  $('npQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') npSearch(); });
+  $('npOpen').addEventListener('click', () => runItem(cfg.nav));
+  $('npWin').addEventListener('click', () => { cfg.navWin = true; save(); winOpenedOnce = false; cardState = ''; drawLayout(); });
+
   let lastCardKey = '';
   /** Le dice a Android dónde está la tarjeta y qué debe ir dentro. */
   function syncCard(force) {
     const k = cardKind();
-    let mode = k === 'promaps' ? (overlayOpen() || document.hidden ? 'none' : 'promaps') : k === 'window' ? 'window' : 'none';
+    const hid = overlayOpen() || document.hidden;
+    let mode = k === 'promaps' ? (hid ? 'none' : 'promaps') : k === 'ext' ? (hid ? 'none' : 'ext:' + navPkg()) : k === 'window' ? 'window' : 'none';
     const el = $('mapCard'), r = el.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     if (r.width < 40 || r.height < 40 || el.classList.contains('hide')) mode = 'none';
     const rad = Math.round((parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) * d);
@@ -1570,7 +1674,9 @@
     row('Mostrar el mapa', 'Si lo quitas, las tarjetas ocupan su sitio', sw(cfg.map, (v) => set('map', v)));
     row('Navegador', 'El que sale en la tarjeta y abre el botón «Navegar»: ' + navLabel(), btn('Cambiar', chooseNav));
     row('Qué se ve en la tarjeta', cfg.mapMode === 'own' ? 'Mapa propio de Pro Inicio (toca para abrir el navegador)' :
-      (cardKind() === 'promaps' ? 'Pro Maps de verdad, encajada en la tarjeta' : navLabel() + ' de verdad, en una ventana encima de la tarjeta'),
+      ({ promaps: 'Pro Maps de verdad, encajada en la tarjeta', ext: navLabel() + ' de verdad, encajada en la tarjeta',
+        window: navLabel() + ' de verdad, en una ventana encima de la tarjeta' }[cardKind()] ||
+        'Mapa de Pro Inicio con el panel de ' + navLabel() + ': buscas aquí y la ruta se abre en ' + navLabel()),
       seg({ nav: 'El navegador', own: 'Mapa de Pro Inicio' }, cfg.mapMode, (v) => set('mapMode', v)));
     // Estos ajustes solo sirven para el mapa propio de Pro Inicio: con el navegador en la tarjeta no se enseñan
     if (cfg.map && cfg.mapMode === 'own') {
@@ -1679,6 +1785,7 @@
     onMedia(m) { media = m || { has: false }; renderMedia(); },
     onCard(st) {
       if (st === 'shown') { cardShownAt = Date.now(); cardRetries = 0; clearTimeout(cardWatch); return; }
+      if (st === 'noext') { extFailed = navPkg(); cardState = ''; drawLayout(); toast(navLabel() + ' no contesta: uso el panel'); return; }
       cardState = st === 'ok' ? '' : st;
       drawCardMsg();
       if (st === 'ok') {
@@ -1686,7 +1793,7 @@
         clearTimeout(cardWatch);
         const asked = Date.now();
         cardWatch = setTimeout(() => {
-          if (cardShownAt > asked || cardKind() !== 'promaps') return;
+          if (cardShownAt > asked || (cardKind() !== 'promaps' && cardKind() !== 'ext')) return;
           if (cardRetries < 2) { cardRetries++; A.cardRetry(); return; }
           cardMsg('Pro Maps no aparece en la tarjeta', 'Toca «Reintentar». Si sigue sin salir, abre Pro Maps, espera a que cargue y vuelve a Pro Inicio.',
             [['Reintentar', () => { cardRetries = 0; cardState = ''; drawCardMsg(); A.cardRetry(); }], ['Abrir Pro Maps', () => openPro('maps'), 'ghost']]);
@@ -1730,7 +1837,7 @@
     onStart(kind) { onStart(kind); },
     onStations(l) { const cb = stationsCb; stationsCb = null; if (cb) cb(l || []); },
     widgetGone(slot) { delete cfg.widgets[slot]; save(); drawWidgets(); toast('La app del widget se ha desinstalado'); },
-    appsChanged() { apps = null; drawGrid(); if (!$('picker').classList.contains('hide')) A.allApps(); },
+    appsChanged() { apps = null; Object.keys(extCache).forEach((k) => delete extCache[k]); drawGrid(); if (!$('picker').classList.contains('hide')) A.allApps(); },
     onUpdate(u) {
       $('updName').textContent = 'Versión ' + u.name + ' (tienes la ' + A.version() + ')';
       $('updNotes').textContent = u.notes || 'Mejoras y arreglos.';

@@ -766,8 +766,23 @@ public class MainActivity extends Activity {
 
     private void applyCard() {
         if (!resumed) return;
-        if ("promaps".equals(cardMode) && cardRect != null) sendCard("show");
+        String target = "promaps".equals(cardMode) ? PKG_MAPS : (cardMode != null && cardMode.startsWith("ext:") ? cardMode.substring(4) : null);
+        // Si antes se veía otro navegador en la tarjeta, se le quita primero
+        if (cardPkg != null && !cardPkg.equals(target) && cardSent.startsWith("show")) { sendCard("hide"); }
+        if (target != null && cardRect != null) { cardPkg = target; sendCard("show"); }
         else sendCard("hide");
+    }
+
+    /** Navegador que está (o estuvo) en la tarjeta: Pro Maps u otro que entienda «es.proinicio.app.CARD». */
+    private String cardPkg = PKG_MAPS;
+
+    /** ¿Ese navegador sabe ponerse en la tarjeta? (tiene un receptor para «es.proinicio.app.CARD») */
+    private boolean supportsCard(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        try {
+            Intent i = new Intent("es.proinicio.app.CARD").setPackage(pkg);
+            return !getPackageManager().queryBroadcastReceivers(i, 0).isEmpty();
+        } catch (Exception e) { return false; }
     }
 
     /** Órdenes a Pro Maps (modo tarjeta). Solo se manda si cambia algo. */
@@ -777,9 +792,17 @@ public class MainActivity extends Activity {
         // «Quitar» solo si antes se pidió «mostrar» (así no se despierta Pro Maps sin necesidad)
         if ("hide".equals(op) && !cardSent.startsWith("show")) { cardSent = key; return; }
         cardSent = key;
+        final String pkg = cardPkg == null ? PKG_MAPS : cardPkg;
+        final boolean pm = PKG_MAPS.equals(pkg);
         try {
-            Intent i = new Intent("com.fserrano.promaps.CARD");
-            i.setComponent(new ComponentName(PKG_MAPS, PKG_MAPS + ".CardReceiver"));
+            Intent i;
+            if (pm) {
+                i = new Intent("com.fserrano.promaps.CARD");
+                i.setComponent(new ComponentName(PKG_MAPS, PKG_MAPS + ".CardReceiver"));
+            } else {
+                // Protocolo abierto para otros navegadores (ver «LEEME - Pro Inicio.md»)
+                i = new Intent("es.proinicio.app.CARD").setPackage(pkg);
+            }
             i.putExtra("op", op);
             i.putExtra("reply", getPackageName());
             if (cardRect != null) {
@@ -793,8 +816,9 @@ public class MainActivity extends Activity {
             cardAskedAt = System.currentTimeMillis();
             final long asked = cardAskedAt;
             handler.postDelayed(() -> {
-                if (!cardAnswered && asked == cardAskedAt && resumed && "promaps".equals(cardMode)) {
-                    js("PI.onCard && PI.onCard(" + JSONObject.quote(installed(PKG_MAPS) ? "old" : "missing") + ")");
+                if (!cardAnswered && asked == cardAskedAt && resumed) {
+                    if (pm && "promaps".equals(cardMode)) js("PI.onCard && PI.onCard(" + JSONObject.quote(installed(PKG_MAPS) ? "old" : "missing") + ")");
+                    else if (!pm && cardMode != null && cardMode.startsWith("ext:")) js("PI.onCard && PI.onCard('noext')");
                 }
             }, 4000);
         }
@@ -1401,6 +1425,34 @@ public class MainActivity extends Activity {
                 cardMode = mode == null ? "none" : mode;
                 cardRect = new int[]{x + loc[0], y + loc[1], w, h, r};
                 applyCard();
+            });
+        }
+
+        /** ¿El navegador elegido sabe ponerse dentro de la tarjeta? */
+        @JavascriptInterface
+        public boolean cardSupport(String pkg) { return supportsCard(pkg); }
+
+        /** Abre el navegador con un enlace geo: (buscar un sitio, ir a unas coordenadas o añadir una parada). */
+        @JavascriptInterface
+        public boolean navUri(String pkg, String uri) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+                if (pkg != null && !pkg.isEmpty() && installed(pkg)) i.setPackage(pkg);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        /** Permiso «Mostrar sobre otras apps» de otro navegador que va en la tarjeta. */
+        @JavascriptInterface
+        public void cardPermissionFor(String pkg) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + pkg));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) { toast("Abre Ajustes > Apps > el navegador > Mostrar sobre otras apps"); }
             });
         }
 

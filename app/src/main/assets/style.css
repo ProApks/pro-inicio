@@ -379,3 +379,31 @@ body.cs-comic .ai { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
   background: linear-gradient(transparent, rgba(0,0,0,.78)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk .sko { position: absolute; right: 8px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: var(--accTxt); display: none; place-items: center; font-weight: 800; }
 .sk.on .sko { display: grid; }
+
+/* ---------- Panel del navegador (1.0.24): Horizon Nav, Waze… con el mapa de Pro Inicio detrás ---------- */
+.navpanel { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border-radius: var(--r); background: var(--glass, rgba(14,18,30,.82)); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: 760px; }
+.nph { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nph b { flex: 1; min-width: 0; font-size: clamp(16px, 3vmin, 22px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--fontD); }
+.npicon { width: clamp(34px, 6vmin, 46px); height: clamp(34px, 6vmin, 46px); flex: 0 0 auto; }
+.npicon .ai, .npicon > * { width: 100%; height: 100%; }
+.npbtn { flex: 0 0 auto; padding: 10px 16px; border-radius: var(--rb); background: var(--acc); color: var(--accTxt); font-weight: 700; font-size: clamp(14px, 2.5vmin, 17px); }
+.npbtn.ghost { background: transparent; color: var(--txt); border: 1px solid var(--line); }
+.npsearch { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: var(--rb); background: var(--card2); border: 1px solid var(--line); }
+.npsearch svg { width: 22px; height: 22px; fill: var(--muted); flex: 0 0 auto; }
+.npsearch input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--txt); font: inherit; font-size: clamp(16px, 3vmin, 20px); padding: 8px 0; }
+.npsearch input::-webkit-search-cancel-button { display: none; }
+.npchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.npchips::-webkit-scrollbar { display: none; }
+.npchip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 99px; background: var(--card2); border: 1px solid var(--line);
+  font-weight: 600; font-size: clamp(14px, 2.5vmin, 17px); max-width: 240px; }
+.npchip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npchip.empty { opacity: .75; border-style: dashed; }
+.npstop { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: clamp(13px, 2.3vmin, 16px); }
+.npstop input { width: 20px; height: 20px; accent-color: var(--acc); }
+body.cs-outline .navpanel, body.cs-pixel .navpanel { border: 2px solid var(--acc); }
+body.cs-neon .navpanel { border: 1.5px solid var(--acc); box-shadow: 0 0 14px var(--glow); }
+body.cs-comic .navpanel { border: 3px solid #111; box-shadow: 6px 6px 0 #111; }
+.npchip.on { background: var(--acc); color: var(--accTxt); border-color: var(--acc); }
+@media (max-height: 460px), (orientation: portrait) { .navpanel { gap: 8px; padding: 10px; } .npbtn { padding: 8px 14px; } .npchip { padding: 7px 12px; } }

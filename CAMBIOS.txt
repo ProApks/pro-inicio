@@ -1,3 +1,4 @@
-• Skins: 42 aspectos completos de un toque (colores, fondo dibujado, letra, estilo de tarjetas y forma), en 7 temas: Motor, Estilo Nissan, Tecnología, Naturaleza, Fiestas y estaciones, Aficiones (Atleti, Bitcoin, Estadio) y Estilos. Botón «🎲 Sorpréndeme»
-• Nueva sección «Letra y forma»: 8 letras, 7 estilos de tarjeta y 4 formas de esquinas, para cambiarlos sueltos
-• 42 fondos nuevos también en «Fondo de pantalla»
+• Horizon Nav (y Waze, Google Maps…) en la tarjeta del mapa: mapa de Pro Inicio con un panel para buscar el destino, Casa, Trabajo, gasolineras, aparcamientos, cargadores, sitios para comer y tus últimos destinos. Al tocar, la ruta se abre directamente en tu navegador
+• Con Horizon Nav, botón «Parada»: el destino se añade como parada si ya vas en ruta
+• Preparado para que otros navegadores se pongan dentro de la tarjeta, igual que Pro Maps, si algún día lo permiten
+• Arreglado un fallo al elegir otro navegador en pantallas sin «ventanas libres»
