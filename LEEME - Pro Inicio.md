@@ -4,7 +4,7 @@ Pantalla de inicio para la pantalla Android del coche (Junsun V9 del Nissan Qash
 
 - **Repositorio:** https://github.com/ProApks/pro-inicio (organización ProApks desde el 28-nov-2026; antes franciscoserranoadt/pro-inicio, que redirige aquí)
 - **Descarga (siempre la última):** https://github.com/ProApks/pro-inicio/releases/tag/ultima → `ProInicio.apk`
-- **Versión actual:** 1.0.23 (5-dic-2026). Se numera sola, igual que Pro Radio.
+- **Versión actual:** 1.0.24 (29-dic-2026). Se numera sola, igual que Pro Radio.
 
 ---
 
@@ -33,6 +33,14 @@ Francisco quiere manejar el navegador (buscar destino, gasolineras…) desde la 
 - **Resultado (27-nov): se queda Pro Maps.** Pro Maps en la tarjeta funciona en el móvil y en la Junsun. Waze y Google Maps en ventana libre **no funcionan** en ninguno de los dos (la Junsun es Android 9 y esconde el ajuste; el Xiaomi con HyperOS no tiene «Habilitar ventanas de formato libre»). Francisco decidió dejarlo así; el código de la ventana libre se queda por si algún día cambia de pantalla.
 - **Otro navegador (Waze, Google Maps…):** se abre en una **ventana libre** (freeform) con la posición y el tamaño de la tarjeta (`ActivityOptions.setLaunchBounds`). Solo funciona si la pantalla tiene activado «Habilitar ventanas de formato libre» en Opciones de desarrollador (Pro Inicio explica los pasos). **Es una prueba:** puede que la Junsun no lo permita.
 - Opción «Mapa de Pro Inicio»: el mapa propio de antes (MapLibre) que abre el navegador al tocarlo.
+
+### Horizon Nav y otros navegadores: panel en la tarjeta (29-dic, v1.0.24)
+Francisco quiere poder cambiar Pro Maps por **Horizon Nav** (app de código abierto, repo `benbishop028-arch/Horizon-Maps`, paquetes `com.headunit.nav.public` (GitHub) y `com.headunit.nav.play` (Google Play)) en la tarjeta del mapa.
+- **No se puede encajar Horizon Nav de verdad**: lo dice su propio `INTEGRATION.md` (solo las apps del sistema pueden enseñar la pantalla de otra app). No tiene API ni modo tarjeta; su ventanita flotante (Picture in picture) solo sale en el móvil y durante una ruta.
+- **Lo que hay** (`cardKind() === 'launch'`, lo normal con cualquier navegador que no sea Pro Maps): la tarjeta enseña el mapa de Pro Inicio y un **panel** (`#navPanel`, `drawNavPanel()`): buscador «¿A dónde vamos?», 🏠 Casa y 💼 Trabajo (`cfg.navPlaces`, se eligen la primera vez con el buscador Photon; mantener pulsado para cambiar), ⛽ Gasolinera, 🅿️ Aparcar, 🔌 Cargador, 🍽️ Comer y los últimos destinos (`cfg.navRecent`, hasta 8; mantener pulsado para quitar). Todo se manda al navegador con enlaces `geo:` (`A.navUri`): coordenadas → `geo:0,0?q=lat,lon(nombre)` (Horizon abre la elección de ruta); texto → `geo:0,0?q=texto` (Horizon abre su buscador ya escrito). Con Horizon, el botón **➕ Parada** añade `&intent=add_a_stop` (si no va en ruta, Horizon lo toma como destino). «Abrir ⤢» lo pone a pantalla completa. El mapa deja hueco abajo para el panel (`padMap`).
+- **Protocolo abierto «modo tarjeta»** (`cardKind() === 'ext'`): si el navegador elegido tiene un receptor para `es.proinicio.app.CARD`, Pro Inicio le manda, como a Pro Maps, `op` (show/hide), `x`, `y`, `w`, `h`, `r` (píxeles de pantalla) y `reply`; el navegador contesta `es.proinicio.app.CARD_STATUS` con `status` (ok / shown / noperm / error). Si no contesta en 4 s, vuelve al panel. Francisco tiene el texto en inglés para pedírselo al desarrollador de Horizon Nav por un issue de GitHub.
+- La **ventana libre** solo se prueba si la pantalla la permite (botón «Ventana libre» del panel).
+- Arreglado en la 1.0.24: con otro navegador y sin ventanas libres, `drawCardMsg` fallaba (usaba `info` antes de crearlo).
 
 ### Tarjeta Widget, música de otras apps y botón Teléfono (27-nov, v1.0.15)
 - **Widget:** cualquier tarjeta puede ser «Widget». Android dibuja el widget de verdad (`AppWidgetHost`, id 0x5049) en un `WidgetFrame` nativo colocado encima del hueco de la tarjeta (`showWidget`, con las coordenadas que manda `syncWidgets()` cada 700 ms y al abrir o cerrar paneles: con un panel, menú o aviso de rutina abierto el widget se esconde). Elegir: `widgetList` → lista agrupada por app con su muestra; `widgetAdd` → la primera vez Android pregunta «Permitir siempre / Crear»; si el widget tiene ajustes propios, se abren. Mantener pulsado el widget → menú (cambiar, quitar, cambiar la tarjeta). El id de cada tarjeta se guarda en el aparato (`wg_top` / `wg_bottom` y `cfg.widgets`); **no se sincroniza** con el Código Pro.
@@ -126,6 +134,7 @@ El botón «atrás» no sale de la app (es la pantalla de inicio): solo cierra p
 Java, con una sola librería: `androidx.media3:media3-session` (para hablar con Pro Radio).
 
 ## 5. Historial
+- **1.0.24** Panel de Horizon Nav (y Waze, Google Maps…) en la tarjeta del mapa: buscar, Casa, Trabajo, gasolineras, aparcar, cargadores, comer, recientes y «Parada»; protocolo abierto `es.proinicio.app.CARD` para que otros navegadores se encajen como Pro Maps (29-dic).
 - **1.0.23** Skins: 42 aspectos completos en 7 pestañas (con Estilo Nissan, Atleti y Bitcoin), «Sorpréndeme» y sección «Letra y forma» (5-dic).
 - **1.0.22** Personalizar más corto: los 5 ajustes del mapa propio solo salen con «Mapa de Pro Inicio»; el interruptor de la fecha solo sale cuando la fecha se ve; «Tarjeta verde de la calle» → «Tarjeta de la calle» (29-nov).
 - **1.0.21** Actualizaciones y botones «Descargar» de las apps Pro directamente desde ProApks (28-nov).
@@ -159,11 +168,12 @@ Java, con una sola librería: `androidx.media3:media3-session` (para hablar con 
 - **27-nov: el botón Teléfono nunca abre el marcador genérico de Android** (en la Junsun es Android Auto); las llamadas van por la app de teléfono Bluetooth de la pantalla.
 - **27-nov: las rutinas siempre avisan 5 s antes** (para poder cancelarlas) y abren el destino en el navegador con `geo:` (sin cambiar Pro Maps).
 - **28-nov: sin logos ni modelos reales de marcas en los fondos** (ni el de Nissan ni un Qashqai dibujado); para su coche, «Tu foto».
+- **29-dic: Horizon Nav no se encaja en la tarjeta** (Android no lo deja y Horizon no tiene modo tarjeta): se usa el panel que manda el destino a Horizon. No se hace una versión propia de Horizon (ya se descartó PremiumMaps); si el desarrollador añade el protocolo `es.proinicio.app.CARD`, Pro Inicio lo encaja solo.
 - **5-dic: skins sin escudos, logos ni personajes.** El Atleti va con sus colores y rayas, sin escudo (es marca registrada); Estilo Nissan sin logo ni modelos reales. Para lo de verdad, «Tu foto» (la skin mantiene sus colores encima).
 - **29-nov: en Personalizar solo se enseñan los ajustes que hacen algo** con lo elegido (mapa propio o navegador, fecha visible o no). No se borra ningún ajuste: se esconden y vuelven a salir solos cuando sirven. Si se añade un ajuste nuevo, seguir la misma regla.
 
 ## 6. Próxima versión
-Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18, la 1.0.19, la 1.0.22 y la 1.0.23 (widget de Deezer, botón Teléfono, mensajes, rutinas, fondos, Personalizar y skins) y mande capturas.
+Nada pedido. Pendiente: que Francisco pruebe en la Junsun la 1.0.15, la 1.0.17, la 1.0.18, la 1.0.19, la 1.0.22, la 1.0.23 y la 1.0.24 (widget de Deezer, botón Teléfono, mensajes, rutinas, fondos, Personalizar, skins y panel de Horizon Nav) y mande capturas.
 
 ## 7. Ideas pendientes (no pedidas aún)
 Dónde he aparcado (Junsun → móvil por Código Pro), órdenes por voz, contactos de un toque, diseños guardados, pantalla de reposo, elegir qué va en el hueco del mapa al quitarlo (tarjeta grande de música, widget grande, tiempo…), tarjeta «Mensajes» (contactos y mensajes en una tarjeta en vez de un botón).
