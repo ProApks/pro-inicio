@@ -168,6 +168,7 @@ Java, con una sola librería: `androidx.media3:media3-session` (para hablar con 
 - **27-nov: el botón Teléfono nunca abre el marcador genérico de Android** (en la Junsun es Android Auto); las llamadas van por la app de teléfono Bluetooth de la pantalla.
 - **27-nov: las rutinas siempre avisan 5 s antes** (para poder cancelarlas) y abren el destino en el navegador con `geo:` (sin cambiar Pro Maps).
 - **28-nov: sin logos ni modelos reales de marcas en los fondos** (ni el de Nissan ni un Qashqai dibujado); para su coche, «Tu foto».
+- **30-dic: descartada «Horizon Pro»** (versión propia de Horizon Nav con el modo tarjeta). Se llegó a preparar, pero Francisco decidió olvidarla y quedarse con el panel. No volver a proponerla salvo que él lo pida.
 - **29-dic: Horizon Nav no se encaja en la tarjeta** (Android no lo deja y Horizon no tiene modo tarjeta): se usa el panel que manda el destino a Horizon. No se hace una versión propia de Horizon (ya se descartó PremiumMaps); si el desarrollador añade el protocolo `es.proinicio.app.CARD`, Pro Inicio lo encaja solo.
 - **5-dic: skins sin escudos, logos ni personajes.** El Atleti va con sus colores y rayas, sin escudo (es marca registrada); Estilo Nissan sin logo ni modelos reales. Para lo de verdad, «Tu foto» (la skin mantiene sus colores encima).
 - **29-nov: en Personalizar solo se enseñan los ajustes que hacen algo** con lo elegido (mapa propio o navegador, fecha visible o no). No se borra ningún ajuste: se esconden y vuelven a salir solos cuando sirven. Si se añade un ajuste nuevo, seguir la misma regla.
